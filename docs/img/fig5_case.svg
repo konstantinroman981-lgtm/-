@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="830" viewBox="0 0 1360 830" font-family="DejaVu Sans, sans-serif">
+<title>Укладка в Systainer IV</title>
+<rect width="1360" height="830" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111827"/></marker><pattern id="hd" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#7c5320" stroke-width="0.9"/></pattern><pattern id="ha" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#475569" stroke-width="0.85"/></pattern></defs>
+<text x="34.0" y="32.0" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Укладка в Systainer IV (внутр. 382 × 266 × 285)</text>
+<text x="34.0" y="51.0" font-size="10.5" fill="#6b7280" text-anchor="start" font-weight="normal">Станок 376 × 252 × 262 мм; запас 6 / 14 / 23 мм.</text>
+<rect x="85.60" y="238.60" width="496.60" height="345.80" rx="10" fill="#fde68a" stroke="#111827" stroke-width="1.5" opacity="0.6"/>
+<rect x="90.80" y="519.40" width="39.00" height="39.00" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="90.80" y="249.00" width="39.00" height="39.00" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="538.00" y="519.40" width="39.00" height="39.00" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="538.00" y="249.00" width="39.00" height="39.00" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="99.90" y="528.50" width="20.80" height="20.80" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="99.90" y="258.10" width="20.80" height="20.80" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="547.10" y="528.50" width="20.80" height="20.80" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="547.10" y="258.10" width="20.80" height="20.80" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="93.40" y="562.30" width="481.00" height="10.40" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="89.50" y="247.70" width="32.50" height="314.60" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="545.80" y="247.70" width="32.50" height="314.60" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="122.00" y="247.70" width="423.80" height="117.00" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="100.55" y="279.68" width="11.70" height="208.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="555.55" y="279.68" width="11.70" height="208.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="93.40" y="559.70" width="481.00" height="15.60" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="89.50" y="403.89" width="33.80" height="37.57" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="89.50" y="325.89" width="33.80" height="37.57" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="544.50" y="403.89" width="33.80" height="37.57" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="544.50" y="325.89" width="33.80" height="37.57" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="93.40" y="392.13" width="481.00" height="7.15" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="263.12" y="399.28" width="37.57" height="14.17" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="367.12" y="399.28" width="37.57" height="14.17" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="93.40" y="392.13" width="481.00" height="7.15" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="263.12" y="399.28" width="37.57" height="14.17" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="367.12" y="399.28" width="37.57" height="14.17" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="89.50" y="376.53" width="488.80" height="15.60" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="292.30" y="450.50" width="20.80" height="72.80" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="354.70" y="450.50" width="20.80" height="72.80" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="281.90" y="429.70" width="26.00" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="359.90" y="429.70" width="26.00" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="275.40" y="442.70" width="117.00" height="7.80" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="262.40" y="413.45" width="143.00" height="10.40" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="289.05" y="423.85" width="11.70" height="5.85" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="367.05" y="423.85" width="11.70" height="5.85" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="290.35" y="460.25" width="87.10" height="87.10" rx="0" fill="#f8fafc" stroke="#b45309" stroke-width="1.4"/>
+<line x1="85.6" y1="623.4" x2="582.2" y2="623.4" stroke="#6b7280" stroke-width="0.9" marker-end="url(#a)"/>
+<line x1="85.6" y1="619.4" x2="85.6" y2="627.4" stroke="#6b7280" stroke-width="0.9"/>
+<line x1="582.2" y1="619.4" x2="582.2" y2="627.4" stroke="#6b7280" stroke-width="0.9"/>
+<text x="333.9" y="637.4" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="normal">кейс 382</text>
+<line x1="89.5" y1="217.8" x2="578.3" y2="217.8" stroke="#0f766e" stroke-width="0.9" marker-end="url(#a)"/>
+<line x1="89.5" y1="213.8" x2="89.5" y2="221.8" stroke="#0f766e" stroke-width="0.9"/>
+<line x1="578.3" y1="213.8" x2="578.3" y2="221.8" stroke="#0f766e" stroke-width="0.9"/>
+<text x="333.9" y="213.8" font-size="9" fill="#0f766e" text-anchor="middle" font-weight="normal">станок 376</text>
+<line x1="600.4" y1="584.4" x2="600.4" y2="238.6" stroke="#6b7280" stroke-width="0.9" marker-end="url(#a)"/>
+<line x1="596.4" y1="584.4" x2="604.4" y2="584.4" stroke="#6b7280" stroke-width="0.9"/>
+<line x1="596.4" y1="238.6" x2="604.4" y2="238.6" stroke="#6b7280" stroke-width="0.9"/>
+<text x="606.4" y="415.5" font-size="10" fill="#6b7280" text-anchor="start" font-weight="normal">266</text>
+<rect x="760.60" y="213.90" width="496.60" height="370.50" rx="8" fill="#fde68a" stroke="#111827" stroke-width="1.5" opacity="0.6"/>
+<rect x="765.80" y="576.60" width="39.00" height="7.80" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="765.80" y="576.60" width="39.00" height="7.80" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="1213.00" y="576.60" width="39.00" height="7.80" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="1213.00" y="576.60" width="39.00" height="7.80" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="774.90" y="545.40" width="20.80" height="31.20" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="774.90" y="545.40" width="20.80" height="31.20" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="1222.10" y="545.40" width="20.80" height="31.20" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="1222.10" y="545.40" width="20.80" height="31.20" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="764.50" y="535.00" width="32.50" height="10.40" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="1220.80" y="535.00" width="32.50" height="10.40" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="797.00" y="535.00" width="423.80" height="10.40" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="775.55" y="522.00" width="11.70" height="13.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="1230.55" y="522.00" width="11.70" height="13.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="768.40" y="516.80" width="481.00" height="18.20" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="764.50" y="509.00" width="33.80" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="764.50" y="509.00" width="33.80" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="1219.50" y="509.00" width="33.80" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="1219.50" y="509.00" width="33.80" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="768.40" y="495.35" width="481.00" height="11.70" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="938.12" y="495.35" width="37.57" height="11.70" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="1042.12" y="495.35" width="37.57" height="11.70" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="768.40" y="481.05" width="481.00" height="11.70" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="938.12" y="481.05" width="37.57" height="11.70" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="1042.12" y="481.05" width="37.57" height="11.70" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="764.50" y="475.20" width="488.80" height="36.40" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="967.30" y="405.00" width="20.80" height="33.80" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="1029.70" y="405.00" width="20.80" height="33.80" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="956.90" y="399.80" width="26.00" height="52.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="1034.90" y="399.80" width="26.00" height="52.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="950.40" y="392.00" width="117.00" height="67.60" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="937.40" y="243.80" width="143.00" height="267.80" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="964.05" y="243.80" width="11.70" height="208.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="1042.05" y="243.80" width="11.70" height="208.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="965.35" y="243.80" width="87.10" height="293.80" rx="0" fill="#f8fafc" stroke="#b45309" stroke-width="1.4"/>
+<rect x="764.50" y="545.40" width="488.80" height="13.00" rx="0" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="1248.1" y="555.8" font-size="8.5" fill="#475569" text-anchor="end" font-weight="normal">ложемент EVA 10</text>
+<line x1="1296.2" y1="584.4" x2="1296.2" y2="213.9" stroke="#6b7280" stroke-width="0.9" marker-end="url(#a)"/>
+<line x1="1292.2" y1="584.4" x2="1300.2" y2="584.4" stroke="#6b7280" stroke-width="0.9"/>
+<line x1="1292.2" y1="213.9" x2="1300.2" y2="213.9" stroke="#6b7280" stroke-width="0.9"/>
+<text x="1303.2" y="403.1" font-size="10" fill="#6b7280" text-anchor="start" font-weight="normal">кейс 285</text>
+<line x1="742.4" y1="584.4" x2="742.4" y2="243.8" stroke="#0f766e" stroke-width="0.9" marker-end="url(#a)"/>
+<line x1="738.4" y1="584.4" x2="746.4" y2="584.4" stroke="#0f766e" stroke-width="0.9"/>
+<line x1="738.4" y1="243.8" x2="746.4" y2="243.8" stroke="#0f766e" stroke-width="0.9"/>
+<text x="736.4" y="418.1" font-size="10" fill="#0f766e" text-anchor="end" font-weight="normal">станок 262</text>
+<text x="1008.9" y="224.3" font-size="9.5" fill="#6b7280" text-anchor="middle" font-weight="normal">запас 23 мм</text>
+<text x="34.0" y="670.0" font-size="10.5" fill="#334155" text-anchor="start" font-weight="normal">Проверка по модели: 376×252×262 ≤ 382×266×285 — по всем осям.</text>
+<text x="34.0" y="689.0" font-size="10.5" fill="#334155" text-anchor="start" font-weight="normal">Шпиндель остаётся на станке, Z — внизу, фреза снята; ложемент EVA 10 мм по контуру.</text>
+<text x="34.0" y="708.0" font-size="10.5" fill="#334155" text-anchor="start" font-weight="normal">Мелочь (АКБ, БП, фрезы, ключи) — второй слой ложемента.</text>
+<text x="34.0" y="727.0" font-size="10.5" fill="#334155" text-anchor="start" font-weight="normal">Кейс замерить рулеткой до заказа рамы: у разных партий ±1–2 мм.</text>
+</svg>
