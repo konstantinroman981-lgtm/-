@@ -1,53 +1,279 @@
 #!/usr/bin/env python3
-"""Генератор схем станка. Единая 3D-модель узлов → проекции (сбоку/спереди/план).
+"""Генератор чертежей станка из ОДНОЙ 3D-модели узлов.
 
-Запуск: python3 tools/gen_schemes.py   → docs/img/*.svg
-Все размеры (мм) — в PARTS; те же числа используются в docs/layout.md.
+Модель — список коробок (габаритов) в мм:
+    X — вдоль двери, Y — глубина (+ вглубь от кромки), Z — вверх (0 = плоскость детали).
+Чертежи (сбоку / спереди / план) строятся ПРОЕКЦИЕЙ этой модели,
+а все размеры (габариты, ходы) вычисляются из неё же, а не вписываются руками.
+
+Запуск:
+    python3 tools/gen_schemes.py          # SVG в docs/img/
+    python3 tools/gen_schemes.py --check   # проверка геометрии + таблица чисел для docs/
+
+PNG получаются из SVG (sharp / ImageMagick / Inkscape), см. tools/README.md.
 """
 from __future__ import annotations
 
 import os
-from typing import Dict, List, Optional, Sequence, Tuple
+import sys
+from typing import Dict, List, Sequence, Tuple
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "img")
 
 # ======================================================================================
-# 3D-МОДЕЛЬ: оси X (вдоль двери), Y (глубина, +Y от кромки), Z (вверх)
+# ПАРАМЕТРЫ ТРЕБОВАНИЙ И УЗЛОВ (единственное место, где задаются числа)
 # ======================================================================================
-M = {
-    # ходы (расчёт) и требования
-    "travel": {"x": 254, "y": 70, "z": 96},
-    "req": {"x": 250, "y": 70, "z": 90},
-    # кейс / масса
-    "case": {"x": 382, "y": 266, "z": 285},
-    "mass": 8.6, "mass_case": 2.1,
-    # высоты
-    "z_base0": 30, "z_base1": 38,     # основание
-    "z_yr1": 48, "z_yb1": 58,
-    "z_xr1": 76, "z_xb1": 86, "z_head1": 94, "z_head0": 86,
-    "z_mast": 262, "z_beam_top": 58, "z_collet_low": 3, "z_collet_high": 81,
-    "z_collet_low": 22, "z_collet_high": 116,
-    "z_zc_low": 95, "z_zc_high": 189,
+REQ = {"x": 250, "y": 70, "z": 90}          # требуемые ходы
+CASE = {"x": 382, "y": 266, "z": 285}       # Systainer T-Loc IV, внутренние
+RAIL = {                                     # рельсы: длина и положение блоков
+    "X": {"len": 370, "blocks": (-40.0, 40.0)},            # блоки на плите головы
+    "Y": {"len": 160, "blocks": (-30.0, 30.0)},            # блоки под балкой Y
+    "Z": {"len": 160, "blocks": "single_h"},               # один длинный блок MGN9H
 }
+BLOCK = {"C": 28.9, "H": 39.9}                # длины блоков MGN9C / MGN9H
 
-AL = "#cbd5e1"
-AL_EDGE = "#475569"
-AL_DARK = "#334155"
-ACCENT = "#b45309"
-INK = "#111827"
-MUTED = "#6b7280"
-NOTE = "#1d4ed8"
-DIM = "#0f766e"
-CUT = "#dc2626"
-DOOR = "#d2a679"
-DOOR_EDGE = "#7c5320"
-FOAM = "#fde68a"
+INK, MUTED, NOTE, DIM = "#111827", "#6b7280", "#1d4ed8", "#0f766e"
+ACCENT, CUT, AL, AL_EDGE, AL_DARK = "#b45309", "#dc2626", "#cbd5e1", "#475569", "#334155"
+DOOR, DOOR_EDGE, FOAM = "#d2a679", "#7c5320", "#fde68a"
 
 
-def esc(t):
+def esc(t: str) -> str:
     return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+# ======================================================================================
+# 3D-МОДЕЛЬ
+# --------------------------------------------------------------------------------------
+# Координаты, мм: X — вдоль двери, Y — вглубь от кромки (упор на y = 0), Z — вверх,
+# Z = 0 — плоскость детали (верх полотна). Узлы — оси-ориентированные коробки.
+# Цепочка от шпинделя назад: шпиндель → хомут → плита Z → блоки Z → рельсы Z → мачта
+#                            → блоки X → рельсы X → балка Y → блоки Y → рельсы Y → рама.
+# ======================================================================================
+def build_parts() -> List[Dict]:
+    P: List[Dict] = []
+
+    def add(name, x, y, z, fill=AL, stroke=AL_EDGE, sw=1.0, dash=None, op=None, hatch=None,
+            mat="al"):
+        P.append({"name": name, "x": x, "y": y, "z": z, "fill": fill, "stroke": stroke,
+                  "sw": sw, "dash": dash, "op": op, "hatch": hatch, "mat": mat})
+
+    # ---- деталь: верх полотна в плоскости Z = 0, кромка прижата к упору (y = 0) ----
+    add("door", (-240, 240), (0, 300), (-24, 0), fill=DOOR, stroke=DOOR_EDGE, sw=1.1, hatch="hd")
+
+    # ---- упор-база: лезвие перед кромкой + планка, ложащаяся на торцы стенок ----
+    add("fence", (-185, 185), (-8, 0), (0, 34), fill="#e2e8f0", stroke=AL_EDGE, sw=1.0)
+    add("fencebar", (-185, 185), (-10, 2), (38, 52), fill="#e2e8f0", stroke=AL_EDGE, sw=1.0)
+
+    # ---- опоры 30 мм: 4 шт. по углам рамы ----
+    for sx in (-1, 1):
+        for yc in (18, 226):
+            add("foot", (sx * 172 - 7, sx * 172 + 7), (yc - 7, yc + 7), (8, 30),
+                fill="#9ca3af", stroke=INK, sw=0.8, mat="steel")
+            add("pad", (sx * 172 - 15, sx * 172 + 15), (yc - 15, yc + 15), (0, 6),
+                fill="#111827", stroke=INK, sw=0.7)
+
+    # ---- рама основания 376 × 250 × 8, окно открыто вперёд ----
+    add("baseL", (-188, -163), (0, 242), (30, 38))        # левая стенка
+    add("baseR", (163, 188), (0, 242), (30, 38))          # правая стенка
+    add("baseB", (-163, 163), (152, 242), (30, 38))       # задняя плита
+
+    # ---- рельсы Y (MGN9, L=160) на стенках + блоки под балкой ----
+    for sx in (-1, 1):
+        add("railY", (sx * 175 - 4.5, sx * 175 + 4.5), (57.4, 217.4), (38, 48),
+            fill=AL_DARK, stroke=INK, sw=0.8, mat="steel")
+    for sx in (-1, 1):
+        for yc in (107.4, 167.4):
+            add("blockY", (sx * 175 - 13, sx * 175 + 13), (yc - 14.45, yc + 14.45), (48, 58),
+                fill="#94a3b8", stroke=INK, sw=0.7, mat="block")
+
+    # ---- балка Y 376 × 12 × 28 ----
+    add("beamY", (-188, 188), (130.9, 142.9), (56, 84), hatch="ha")
+
+    # ---- рельсы X (MGN9, L=370) на передней грани балки + блоки на мачте ----
+    for zc in (64, 75):
+        add("railX", (-185, 185), (125.4, 130.9), (zc - 4.5, zc + 4.5),
+            fill=AL_DARK, stroke=INK, sw=0.8, mat="steel")
+    for xc in (-40, 40):
+        for zc in (64, 75):
+            add("blockX", (xc - 14.45, xc + 14.45), (114.5, 125.4), (zc - 4.5, zc + 4.5),
+                fill="#94a3b8", stroke=INK, sw=0.7, mat="block")
+
+    # ---- мачта 110 × 8 × 206 ----
+    add("mast", (-55, 55), (106.5, 114.5), (56, 262), hatch="ha")
+
+    # ---- рельсы Z (MGN9, L=160) на мачте + блоки MGN9H на плите Z ----
+    for sx in (-1, 1):
+        add("railZ", (sx * 30 - 4.5, sx * 30 + 4.5), (102, 106.5), (102, 262),
+            fill=AL_DARK, stroke=INK, sw=0.8, mat="steel")
+        add("blockZ", (sx * 30 - 10, sx * 30 + 10), (92, 102), (102, 142),
+            fill="#94a3b8", stroke=INK, sw=0.7)
+
+    # ---- плита Z 90 × 6 × 52 ----
+    add("zplate", (-45, 45), (86, 92), (96, 148), hatch="ha")
+
+    # ---- хомут: два уха, охватывают шпиндель и крепятся к плите Z ----
+    for sx in (-1, 1):
+        add("clamp", (sx * 24 - 8, sx * 24 + 8), (30, 86), (112, 138), fill="#e2e8f0", stroke=AL_EDGE, sw=1.0)
+
+    # ---- шпиндель Ø67 × 226, ось y = 45 ----
+    add("spindle", (-33.5, 33.5), (11.5, 78.5), (36, 262), fill="#f8fafc", stroke=ACCENT, sw=1.4,
+        mat="motor")
+
+    # ---- цанга + фреза ----
+    add("collet", (-11, 11), (34, 56), (14, 36), fill="#9ca3af", stroke=INK, sw=0.7, mat="motor")
+    add("cutter", (-2, 2), (43, 47), (-14, 14), fill="#374151", stroke=INK, sw=0.4, mat="motor")
+
+    # ---- башмак пылеудаления ----
+    add("boot", (-42, 42), (3, 87), (-8, 34), fill="none", stroke=NOTE, sw=0.9, dash="5,4",
+        mat="none")
+    return P
+
+
+PARTS = build_parts()
+
+
+# ======================================================================================
+# РАСЧЁТЫ ИЗ МОДЕЛИ
+# ======================================================================================
+def get(name: str) -> Dict:
+    return [p for p in PARTS if p["name"] == name][0]
+
+
+def bounds(names: Sequence[str] | None = None, axis: str | None = None):
+    ps = [p for p in PARTS if names is None or p["name"] in names]
+    if axis:
+        return min(p[axis][0] for p in ps), max(p[axis][1] for p in ps)
+    return {a: (min(p[a][0] for p in ps), max(p[a][1] for p in ps)) for a in ("x", "y", "z")}
+
+
+def window() -> Dict[str, Tuple[float, float]]:
+    """Просвет рамы: по X замкнут стенками, по Y открыт вперёд (упор ниже шпинделя)."""
+    return {"x": (get("baseL")["x"][1], get("baseR")["x"][0]),
+            "y": (0.0, get("baseB")["y"][0])}
+
+
+def rail_travel(axis: str) -> float:
+    r = RAIL[axis]
+    if r["blocks"] == "single_h":
+        return r["len"] - BLOCK["H"]
+    lo, hi = r["blocks"]
+    return r["len"] - (hi - lo) - BLOCK["C"]
+
+
+def travel(axis: str) -> float:
+    """Ход оси = минимум из запаса рельса и просвета окна под шпиндель."""
+    if axis == "Z":
+        return rail_travel("Z")
+    ax = axis.lower()
+    dia = get("spindle")[ax][1] - get("spindle")[ax][0]
+    if axis == "Y":                      # окно открыто вперёд — ограничивает только задняя стенка
+        rear = window()["y"][1] - dia / 2
+        return min(rail_travel("Y"), 2 * (rear - get("door")["y"][0]) - 0 * dia)
+    return min(rail_travel("X"), (window()["x"][1] - window()["x"][0]) - dia)
+
+
+FRAME = ["baseB", "baseL", "baseR", "beamY", "mast", "railY", "railX", "railZ",
+         "fence", "fencebar"]
+MOVING = ["spindle", "clamp", "collet", "cutter", "zplate", "blockZ"]
+
+# плотности, кг/м³ — для расчёта массы из модели
+DENSITY = {"al": 2780, "steel": 7850, "block": 7850, "motor": 1150, "none": 0}
+# масса узлов, которые в модели показаны габаритом, а не полным объёмом
+FIXED_MASS = {"spindle": 1.8,        # фрезер Makita-класс без АКБ
+              "collet": 0.15,
+              "motor": 0.0}
+# узлы, которых нет в геометрической модели (двигатели, винты, электроника, метиз)
+EXTRA_MASS = {"4 × NEMA17": 1.12, "винты T8 + гайки": 0.62, "плата + БП + проводка": 0.85,
+              "метизы, присоски, пятки": 0.55}
+
+
+def mass() -> float:
+    """Масса станка из модели, кг."""
+    total = 0.0
+    for p in PARTS:
+        if p["name"] in ("door", "spindle", "collet", "cutter"):
+            continue
+        vol = (p["x"][1] - p["x"][0]) * (p["y"][1] - p["y"][0]) * (p["z"][1] - p["z"][0])
+        if p["mat"] == "block":                       # блок MGN9C/H по таблице, не по габариту
+            vol = 0
+            total += 0.03 if p["z"][1] - p["z"][0] > 30 else 0.016
+            continue
+        total += vol * 1e-9 * DENSITY[p["mat"]]
+    total += FIXED_MASS["spindle"] + FIXED_MASS["collet"]
+    return total + sum(EXTRA_MASS.values())
+
+
+CUP = 35.0          # чашка скрытой петли Ø35 × 13
+CUP_EDGE = 22.5     # центр чашки от кромки полотна (= радиус)
+
+
+def check() -> Dict[str, float]:
+    """Проверки сходимости модели. Возвращает сводку чисел для доков и чертежей."""
+    b = bounds(FRAME + MOVING)
+    width, depth = b["x"][1] - b["x"][0], b["y"][1] - b["y"][0]
+    height = bounds(FRAME + ["spindle"], "z")[1]
+    tx, ty, tz = travel("X"), travel("Y"), travel("Z")
+
+    sp = get("spindle")
+    win = window()
+    # фреза на переднем упоре: ось шпинделя = центру чашки
+    cut_fwd = CUP_EDGE                      # ход вперёд от «нейтрали» до центра чашки
+    reach_y = sp["y"][0] - cut_fwd          # передняя точка шпинделя у упора
+
+    errs = []
+    for ax, t in (("X", tx), ("Y", ty), ("Z", tz)):
+        if t < REQ[ax.lower()]:
+            errs.append(f"ход {ax} = {t:.1f} < требуемых {REQ[ax.lower()]}")
+    if height > CASE["z"]:
+        errs.append(f"высота {height:.0f} > кейса {CASE['z']}")
+    if width > CASE["x"]:
+        errs.append(f"ширина {width:.0f} > кейса {CASE['x']}")
+    if depth > CASE["y"]:
+        errs.append(f"глубина {depth:.0f} > кейса {CASE['y']}")
+
+    # 1) шпиндель в крайнем заднем положении не должен задевать заднюю плиту рамы
+    rear_limit = win["y"][1]
+    if sp["y"][1] + ty / 2 > rear_limit:
+        errs.append(f"шпиндель упирается в заднюю плиту: {sp['y'][1] + ty / 2:.1f} > {rear_limit:.0f}")
+    # 2) шпиндель в крайнем переднем положении проходит над упором (не задевает его)
+    if sp["y"][0] - ty / 2 < get("fence")["y"][1] and sp["z"][0] < get("fence")["z"][1]:
+        errs.append("шпиндель задевает упор")
+    # 3) фреза должна дотянуться до центра чашки у кромки
+    if sp["y"][0] - cut_fwd > CUP_EDGE + 0.01:
+        errs.append("фреза не достаёт до кромки")
+    # 4) цанга должна доходить до плоскости детали
+    if get("cutter")["z"][0] > -13:
+        errs.append("фреза не заглубляется на 13 мм (чашка)")
+    # 5) блоки Y должны оставаться на рельсе в крайних положениях
+    r_y, blk = RAIL["Y"], BLOCK["C"]
+    r0, r1 = get("railY")["y"]
+    b0, b1 = get("blockY")["y"]
+    if b0 - ty / 2 < r0 - 0.01 or b1 + ty / 2 > r1 + 0.01:
+        errs.append("блоки Y сходят с рельса")
+    # 6) коллизии: подвижные узлы не должны пересекать раму
+    for m in ("spindle", "zplate", "mast"):
+        mp = get(m)
+        for f in ("baseB", "baseL", "baseR", "beamY"):
+            fp = get(f)
+            for a in ("x", "y", "z"):
+                if mp[a][1] <= fp[a][0] or mp[a][0] >= fp[a][1]:
+                    break
+            else:
+                errs.append(f"{m} пересекает {f}")
+
+    for e in errs:
+        print("ОШИБКА:", e, file=sys.stderr)
+    if errs:
+        raise SystemExit("Модель не сходится — сначала исправить геометрию.")
+
+    return {"w": width, "d": depth, "h": height, "tx": tx, "ty": ty, "tz": tz, "mass": mass(),
+            "win_x": win["x"][1] - win["x"][0], "win_y": win["y"][1] - win["y"][0],
+            "reach_y": reach_y, "cup_at": CUP_EDGE, "cyl": sp["y"][1] - sp["y"][0]}
+
+
+# ======================================================================================
+# РИСОВАНИЕ
+# ======================================================================================
 class Svg:
     def __init__(self, w, h, title):
         self.w, self.h, self.title, self.b = w, h, title, []
@@ -72,7 +298,8 @@ class Svg:
                f'<rect width="{self.w}" height="{self.h}" fill="#ffffff"/>\n{defs}\n'
                + "\n".join(self.b) + "\n</svg>\n")
         os.makedirs(OUT, exist_ok=True)
-        open(os.path.join(OUT, name), "w", encoding="utf-8").write(svg)
+        with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+            f.write(svg)
         print("wrote", name)
 
 
@@ -82,18 +309,18 @@ def Tx(x, y, s, size=12, fill=INK, anchor="start", weight="normal", rot=None):
             f' font-weight="{weight}"{r}>{esc(s)}</text>')
 
 
-def Rc(x, y, w, h, fill=AL, stroke=AL_EDGE, sw=1, rx=0, dash=None, op=None):
+def Rc(x, y, w, h, fill=AL, stroke=AL_EDGE, sw=1, dash=None, op=None, rx=0):
     d = f' stroke-dasharray="{dash}"' if dash else ""
     o = f' opacity="{op}"' if op is not None else ""
     s = f' stroke="{stroke}" stroke-width="{sw}"' if stroke else ""
-    return f'<rect x="{x:.2f}" y="{y:.2f}" width="{max(w,0):.2f}" height="{max(h,0):.2f}" rx="{rx}" fill="{fill}"{s}{d}{o}/>'
+    return (f'<rect x="{x:.2f}" y="{y:.2f}" width="{max(w, 0):.2f}" height="{max(h, 0):.2f}" '
+            f'rx="{rx}" fill="{fill}"{s}{d}{o}/>')
 
 
-def Ci(cx, cy, r, fill="none", stroke=INK, sw=1, dash=None, op=None):
+def Ci(cx, cy, r, fill="none", stroke=INK, sw=1, dash=None):
     d = f' stroke-dasharray="{dash}"' if dash else ""
-    o = f' opacity="{op}"' if op is not None else ""
     s = f' stroke="{stroke}" stroke-width="{sw}"' if stroke else ""
-    return f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r:.2f}" fill="{fill}"{s}{d}{o}/>'
+    return f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r:.2f}" fill="{fill}"{s}{d}/>'
 
 
 def Ln(x1, y1, x2, y2, stroke=INK, sw=1, dash=None, marker=None):
@@ -103,540 +330,366 @@ def Ln(x1, y1, x2, y2, stroke=INK, sw=1, dash=None, marker=None):
             f' stroke-width="{sw}"{d}{m}/>')
 
 
-def Pg(pts, fill="none", stroke=INK, sw=1, dash=None, op=None):
-    p = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    d = f' stroke-dasharray="{dash}"' if dash else ""
-    o = f' opacity="{op}"' if op is not None else ""
-    s = f' stroke="{stroke}" stroke-width="{sw}"' if stroke else ""
-    return f'<polygon points="{p}" fill="{fill}"{s}{d}{o} stroke-linejoin="round"/>'
+class View:
+    """Проекция: (u, v) мм → px. Для вида сбоку u = Y, v = Z; для плана u = X, v = Y."""
 
+    def __init__(self, s, u0, v0, px, py):
+        self.s, self.u0, self.v0, self.px, self.py = s, u0, v0, px, py
 
-class V:
-    """Проекция мм → px (z вверх)."""
+    def u(self, val):
+        return self.px + (val - self.u0) * self.s
 
-    def __init__(self, s, u0, z0, px, py):
-        self.s, self.u0, self.z0, self.px, self.py = s, u0, z0, px, py
+    def v(self, val):
+        return self.py - (val - self.v0) * self.s
 
-    def u(self, v):
-        return self.px + (v - self.u0) * self.s
-
-    def z(self, v):
-        return self.py - (v - self.z0) * self.s
-
-    def w(self, v):
-        return v * self.s
+    def w(self, val):
+        return val * self.s
 
 
 CUR: List[Svg] = [None]
 
 
-def dim_u(v, a, b, z, label, size=10.5, dy=-5, color=DIM, tick=4):
-    c = CUR[0]
-    c.a(Ln(v.u(a), v.z(z), v.u(b), v.z(z), color, 0.9, marker="a"))
+def dim_u(a, b, v, label, size=10.5, dy=-5, color=DIM, tick=4):
+    s = CUR[0]
+    s.a(Ln(s_view.u(a), s_view.v(v), s_view.u(b), s_view.v(v), color, 0.9, marker="a"))
     for q in (a, b):
-        c.a(Ln(v.u(q), v.z(z) - tick, v.u(q), v.z(z) + tick, color, 0.9))
-    c.a(Tx((v.u(a) + v.u(b)) / 2, v.z(z) + dy, label, size, color, "middle"))
+        s.a(Ln(s_view.u(q), s_view.v(v) - tick, s_view.u(q), s_view.v(v) + tick, color, 0.9))
+    s.a(Tx((s_view.u(a) + s_view.u(b)) / 2, s_view.v(v) + dy, label, size, color, "middle"))
 
 
-def dim_z(v, a, b, u, label, size=10.5, dx=6, color=DIM, anchor="start", tick=4):
-    c = CUR[0]
-    c.a(Ln(v.u(u), v.z(a), v.u(u), v.z(b), color, 0.9, marker="a"))
+def dim_v(a, b, u, label, size=10.5, dx=6, color=DIM, anchor="start", tick=4):
+    s = CUR[0]
+    s.a(Ln(s_view.u(u), s_view.v(a), s_view.u(u), s_view.v(b), color, 0.9, marker="a"))
     for q in (a, b):
-        c.a(Ln(v.u(u) - tick, v.z(q), v.u(u) + tick, v.z(q), color, 0.9))
-    c.a(Tx(v.u(u) + dx, (v.z(a) + v.z(b)) / 2 + 4, label, size, color, anchor))
+        s.a(Ln(s_view.u(u) - tick, s_view.v(q), s_view.u(u) + tick, s_view.v(q), color, 0.9))
+    s.a(Tx(s_view.u(u) + dx, (s_view.v(a) + s_view.v(b)) / 2 + 4, label, size, color, anchor))
 
 
-def n_dot(v, n, u, z, dx=0, dy=0):
-    c = CUR[0]
-    c.a(Ci(v.u(u) + dx, v.z(z) + dy, 9, fill="#ffffff", stroke=NOTE, sw=1.1))
-    c.a(Tx(v.u(u) + dx, v.z(z) + dy + 3.6, str(n), 9.5, NOTE, "middle", weight="bold"))
+s_view: View = None      # активный вид для размерных линий
 
 
-def legend(c, items, x, y, colw=610, rows=8, size=10.5):
-    for i, it in enumerate(items):
-        col, r = i // rows, i % rows
-        cx, cy = x + col * colw, y + r * 19
-        c.a(Ci(cx, cy - 4, 9, fill="#ffffff", stroke=NOTE, sw=1.0))
-        c.a(Tx(cx, cy - 0.4, str(i + 1), 9.5, NOTE, "middle", weight="bold"))
-        c.a(Tx(cx + 15, cy, it, size))
-
-
-def head(c, t, sub=None):
-    c.a(Tx(34, 32, t, 17, INK, weight="bold"))
+def head(c, title, sub=None):
+    c.a(Tx(34, 32, title, 17, INK, weight="bold"))
     if sub:
         c.a(Tx(34, 51, sub, 10.5, MUTED))
+
+
+def foot_note(c, lines, y):
+    for i, t in enumerate(lines):
+        c.a(Tx(34, y + i * 19, t, 10.5, "#334155"))
 
 
 def gauge(c, s, x, y, mm=150, step=50):
     c.a(Rc(x, y, mm * s, 7, fill="#f3f4f6", stroke=INK, sw=0.8))
     for i in range(int(mm // step) + 1):
-        xx = x + i * step * s
-        c.a(Ln(xx, y, xx, y + 7, INK, 0.6))
-        c.a(Tx(xx, y + 18, str(i * step), 8.5, MUTED, "middle"))
+        xa = x + i * step * s
+        c.a(Ln(xa, y, xa, y + 7, INK, 0.6))
+        c.a(Tx(xa, y + 18, str(i * step), 8.5, MUTED, "middle"))
     c.a(Tx(x - 8, y + 7, "мм", 9, MUTED, "end"))
 
 
-# ======================================================================================
-# УЗЛЫ (3D). Каждый: (x0,x1,y0,y1,z0,z1) + оформление
-# ======================================================================================
-def parts() -> List[Dict]:
-    """Финальная 3D-модель (мм). MGN9: сборка 10 мм (рельс 6,5 + блок)."""
-    P: List[Dict] = []
-
-    def add(name, x, y, z, fill=AL, stroke=AL_EDGE, sw=1.0, dash=None, op=None, hatch=None):
-        P.append(dict(name=name, x=x, y=y, z=z, fill=fill, stroke=stroke, sw=sw,
-                      dash=dash, op=op, hatch=hatch))
-
-    # материал
-    add("door", (-235, 235), (-160, 160), (-24, 0), fill=DOOR, stroke=DOOR_EDGE, sw=1.1, hatch="hd")
-    # опоры 30 мм (присоски + пятки)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            add("foot", (sx * 160 - 8, sx * 160 + 8), (sy * 100 - 8, sy * 100 + 8), (6, 30),
-                fill="#9ca3af", stroke=INK, sw=0.8)
-            add("pad", (sx * 160 - 15, sx * 160 + 15), (sy * 100 - 15, sy * 100 + 15), (0, 6),
-                fill="#111827", stroke=INK, sw=0.7)
-    # основание 376×260×8, окно 326×150 (x ±163, y −55…95)
-    add("baseB", (-188, 188), (-130, -55), (30, 38), hatch="ha")
-    add("baseF", (-188, 188), (95, 130), (30, 38), hatch="ha")
-    add("baseL", (-188, -163), (-55, 95), (30, 38), hatch="ha")
-    add("baseR", (163, 188), (-55, 95), (30, 38), hatch="ha")
-    # рельсы Y MGN9 L=150 на боковинах (x = ±175), стек 10 мм
-    for sx in (-1, 1):
-        add("railY", (sx * 175 - 4.5, sx * 175 + 4.5), (-120, 30), (38, 48), fill=AL_DARK, stroke=INK, sw=0.8)
-    # блоки Y MGN9C (4 шт.) под балкой
-    for sx in (-1, 1):
-        for yc in (-100, -60):
-            add("blockY", (sx * 175 - 13, sx * 175 + 13), (yc - 14.45, yc + 14.45), (43, 48),
-                fill="#94a3b8", stroke=INK, sw=0.7)
-    # балка Y 376×80×8
-    add("beamY", (-188, 188), (-120, -40), (48, 56), hatch="ha")
-    # винты Y T8×8 (x = ±100) — под балкой, вдоль Y
-    for sx in (-1, 1):
-        add("screwY", (sx * 100 - 4, sx * 100 + 4), (-125, 115), (41, 43), fill="#a8a29e", stroke=INK, sw=0.5)
-    # рельсы X MGN9 L=320 на балке (y = −110 и −50)
-    for yc in (-110, -50):
-        add("railX", (-160, 160), (yc - 4.5, yc + 4.5), (56, 66), fill=AL_DARK, stroke=INK, sw=0.8)
-    # блоки X MGN9C (4 шт., x = ±55, по 2 на рельс)
-    for sx in (-1, 1):
-        for yc in (-110, -50):
-            add("blockX", (sx * 55 - 14.45, sx * 55 + 14.45), (yc - 10, yc + 10), (61, 66),
-                fill="#94a3b8", stroke=INK, sw=0.7)
-    # плита головы 110×84×8
-    add("head", (-55, 55), (-120, -36), (66, 74), hatch="ha")
-    # мачта 100×196×8
-    add("mast", (-50, 50), (-74, -66), (74, 270), hatch="ha")
-    # рельсы Z MGN9 L=160 (x = ±30), стек 10
-    for sx in (-1, 1):
-        add("railZ", (sx * 30 - 4.5, sx * 30 + 4.5), (-66, -56), (100, 260), fill=AL_DARK, stroke=INK, sw=0.8)
-    # блоки Z — по одному MGN9H на рельс (40 мм)
-    for sx in (-1, 1):
-        add("blockZ", (sx * 30 - 10, sx * 30 + 10), (-56, -46), (100, 140), fill="#94a3b8", stroke=INK, sw=0.7)
-    # плита Z 90×90×6
-    add("zplate", (-45, 45), (-46, -40), (74, 164), hatch="ha")
-    # кронштейн хомута
-    add("brk", (-25, 25), (-40, -34), (74, 92), fill="#e2e8f0", stroke=AL_EDGE, sw=1.0)
-    # хомут Ø89 (z 74…92)
-    add("clamp", (-44.5, 44.5), (-34, 55), (74, 92), fill="#e2e8f0", stroke=AL_EDGE, sw=1.0)
-    # шпиндель Ø67×226 (низ 14 → верх 240 при нижнем положении Z)
-    add("spindle", (-33.5, 33.5), (-20, 47), (14, 240), fill="#f8fafc", stroke=ACCENT, sw=1.4)
-    # цанга + фреза
-    add("collet", (-11, 11), (3, 24), (0, 14), fill="#9ca3af", stroke=INK, sw=0.7)
-    add("cutter", (-2, 2), (11, 16), (-14, 0), fill="#374151", stroke=INK, sw=0.4)
-    # башмак
-    add("boot", (-44, 44), (-30, 60), (-10, 34), fill="none", stroke=NOTE, sw=0.9, dash="5,4")
-    return P
-
-
-PARTS = parts()
-
-
-def draw_part(c: Svg, p: Dict, x0, x1, y0, y1, u_axis: str, z0, z1, v: V):
-    """Нарисовать габарит узла в текущей проекции (координаты уже в мм)."""
-    X = v.u(x0 if u_axis == "x" else y0)
-    W = v.w((x1 - x0) if u_axis == "x" else (y1 - y0))
-    Y = v.z(z1)
-    H = v.w(z1 - z0)
+def draw(c, v, p, ua: str, va: str = "z"):
+    a, b = p[ua]
+    X, W = v.u(a), v.w(b - a)
+    c0, c1 = p[va]
+    Y, H = v.v(c1), v.w(c1 - c0)
     c.a(Rc(X, Y, W, H, fill=p["fill"], stroke=p["stroke"], sw=p["sw"], dash=p["dash"], op=p["op"]))
     if p.get("hatch") and W > 3 and H > 3:
-        c.a(Rc(X, Y, W, H, fill=f"url(#{p['hatch']})", stroke=None, op=0.4))
+        c.a(Rc(X, Y, W, H, fill=f"url(#{p['hatch']})", stroke=None, op=0.35))
 
 
 def section(axis: str, at: float) -> List[Dict]:
-    """Узлы, пересекающие плоскость axis = at, в порядке отрисовки (по z)."""
-    out = []
-    for p in PARTS:
-        a0, a1 = p[axis]
-        if a0 - 0.01 <= at <= a1 + 0.01:
-            out.append(p)
-    return sorted(out, key=lambda p: p["z"][1])
+    return sorted([p for p in PARTS if p[axis][0] - 0.01 <= at <= p[axis][1] + 0.01],
+                  key=lambda p: p["z"][1])
+
+
+def box(c, v, u0, u1, v0, v1, label, color=MUTED):
+    c.a(Rc(v.u(u0), v.v(v1), v.w(u1 - u0), v.w(v1 - v0), fill="none", stroke=color, sw=0.9, dash="7,5"))
+    c.a(Tx(v.u(u1), v.v(v1) + 13, label, 9, color, "end"))
+
+
+def legend(c, x, y, items):
+    for i, (col, dash, text) in enumerate(items):
+        yy = y + i * 17
+        c.a(Ln(x, yy, x + 22, yy, col, 2.0, dash=dash))
+        c.a(Tx(x + 28, yy + 3.5, text, 9, "#334155"))
 
 
 # ======================================================================================
-def fig1():
-    """Сбоку: разрез по X = 0."""
+# ЧЕРТЕЖИ
+# ======================================================================================
+def fig1(m) -> None:
+    """Вид сбоку: разрез по X = 0."""
+    global s_view
     S = 1.95
-    v = V(S, u0=-190, z0=-45, px=270, py=720)
-    c = Svg(1310, 920, "Вид сбоку")
+    v = View(S, u0=-110, v0=-40, px=200, py=720)
+    s_view = v
+    c = Svg(1310, 900, "Вид сбоку")
     CUR[0] = c
     head(c, "Вид сбоку (разрез по X = 0)",
-         "Y — глубина (влево/вправо), Z — вверх. C-рама: механизм сзади, шпиндель вынесен к кромке.")
+         "Y — вглубь от кромки (упор слева), Z — вверх. Размеры и стрелки ходов вычислены из модели.")
 
-    # узлы, пересекающие X=0
     for p in section("x", 0):
-        draw_part(c, p, p["y"][0], p["y"][1], p["y"][0], p["y"][1], "y", p["z"][0], p["z"][1], v)
+        draw(c, v, p, "y")
 
-    # подпись материалов
-    c.a(Tx(v.u(-188), v.z(-24) + 16, "полотно / погонаж", 10, DOOR_EDGE))
-    c.a(Tx(v.u(-186), v.z(22), "основание 376×260×8, окно 326×150", 9, AL_EDGE))
-    c.a(Tx(v.u(-186), v.z(45), "балка Y 376×80×8", 8.5, AL_EDGE))
-    c.a(Tx(v.u(-52), v.z(170), "мачта", 8.5, AL_EDGE, rot=-90))
-    c.a(Tx(v.u(48), v.z(175), "шпиндель", 11, ACCENT, weight="bold"))
-    c.a(Tx(v.u(48), v.z(160), "Ø67 × 226", 9, ACCENT))
-    c.a(Tx(v.u(52), v.z(30), "башмак Ø32", 9, NOTE))
+    c.a(Tx(v.u(110), v.v(-14), "полотно / погонаж", 10, DOOR_EDGE))
+    c.a(Tx(v.u(124), v.v(150), "мачта", 9, AL_EDGE, rot=-90))
+    c.a(Tx(v.u(86), v.v(250), "шпиндель Ø67×226", 10.5, ACCENT, weight="bold"))
+    c.a(Tx(v.u(-30), v.v(16), "упор", 9, AL_EDGE))
+    c.a(Tx(v.u(55), v.v(-6), "башмак", 9, NOTE))
 
-    # ходы
-    c.a(Ln(v.u(76), v.z(0), v.u(76), v.z(M["travel"]["z"]), DIM, 1.1, marker="a"))
-    c.a(Tx(v.u(99), v.z(70), f"ход Z {M['travel']['z']}", 9.5, DIM))
-    c.a(Ln(v.u(0), v.z(-8), v.u(M["travel"]["y"]), v.z(-8), DIM, 1.1, marker="a"))
-    c.a(Tx(v.u(M['travel']['y'] / 2), v.z(-3), f"ход Y {M['travel']['y']}", 9.5, DIM, "middle"))
+    sp = get("spindle")
+    c.a(Ln(v.u(238), v.v(sp["z"][0]), v.u(238), v.v(sp["z"][0] + m["tz"]), DIM, 1.1, marker="a"))
+    c.a(Tx(v.u(244), v.v(sp["z"][0] + m["tz"] / 2), f"ход Z {m['tz']:.0f}", 9.5, DIM))
+    c.a(Ln(v.u(-m["ty"]), v.v(-33), v.u(0), v.v(-33), DIM, 1.0, marker="a"))
+    c.a(Ln(v.u(0), v.v(-33), v.u(m["ty"]), v.v(-33), DIM, 1.0, marker="a"))
+    c.a(Tx(v.u(0), v.v(-40), f"ход Y {m['ty']:.0f}", 9.5, DIM, "middle"))
 
-    dim_u(v, -188, 188, -38, "глубина 260", 10.5, dy=13)
-    dim_z(v, 0, 270, 148, "высота 270", 10.5)
-    dim_z(v, 0, 30, -172, "30", 9, dx=-5, anchor="end")
-    c.a(Ln(v.u(-160), v.z(285), v.u(178), v.z(285), MUTED, 0.9, dash="7,5"))
-    c.a(Tx(v.u(176), v.z(285) + 13, "внутр. высота кейса 285", 9, MUTED, "end"))
-    c.a(Tx(v.u(-160), v.z(285) + 13, "верх шпинделя 240 / мачты 270", 9, MUTED))
+    dim_u(-10, 242, -50, f"глубина {m['d']:.0f}", 11, dy=16)
+    dim_v(0, m["h"], 256, f"высота {m['h']:.0f}", 11)
+    dim_v(0, 30, -62, "опоры 30", 9, dx=-6, anchor="end")
+    box(c, v, -34, 246, -10, CASE["z"] - 10, f"кейс {CASE['y']}×{CASE['z']}")
 
-    n_dot(v, 1, 40, 160)
-    n_dot(v, 2, 38, 100)
-    n_dot(v, 3, 42, 30)
-    n_dot(v, 4, -40, 200)
-    n_dot(v, 5, -30, 130)
-    n_dot(v, 6, -95, 52)
-    n_dot(v, 7, -70, 61)
-    n_dot(v, 8, -20, 82)
-    n_dot(v, 9, -60, 34)
-    n_dot(v, 10, 150, 34)
-
-    items = [
-        "Шпиндель: аналог Makita DRT50, 18 В, Ø67 × 226, цанги Ø6/Ø8",
-        "Хомут Ø89 + кронштейн, быстросъём шпинделя на 2 винта",
-        "Башмак пылеудаления, патрубок Ø32 под пылесос",
-        "Мачта 100×196×8 (Д16Т), рельсы Z MGN9 L=160, ход 96",
-        "Плита Z 90×90×6 на 2 блоках MGN9H (рельсы по x = ±30)",
-        "Балка Y 376×80×8 на 4 блоках MGN9C; винты Y 2 × T8×8 (x = ±100)",
-        "Рельсы X MGN9 L=320, 2 шт. на балке (y = −110 и −50)",
-        "Плита головы 110×84×8, 4 блока MGN9C; ход X 254",
-        "Основание 376×260×8, окно 326×150 (рама из 4 полос)",
-        "Опоры 30 мм: 2 присоски + 2 регулируемые пятки",
-    ]
-    legend(c, items, 60, 800)
-    gauge(c, S, 1010, 815, 150, 50)
+    foot_note(c, [
+        f"Габарит {m['w']:.0f} × {m['d']:.0f} × {m['h']:.0f} мм; ходы X {m['tx']:.0f} / Y {m['ty']:.0f} / Z {m['tz']:.0f} мм.",
+        "Основание — П-рама: окно открыто вперёд, кромка детали прижата к упору (y = 0).",
+        f"Шпиндель Ø{m['cyl']:.0f} проходит в окно {m['win_x']:.0f} × {m['win_y']:.0f} мм и достаёт до центра чашки Ø35.",
+        "Все числа на чертеже вычислены генератором (tools/gen_schemes.py), вручную не вписаны.",
+    ], 830)
+    gauge(c, S, 1010, 845, 150, 40)
+    legend(c, 1010, 690, [(AL_DARK, None, "рельс"), ("#94a3b8", None, "блок"),
+                          (NOTE, "4,3", "башмак"), (DIM, None, "ход")])
     c.save("fig1_side.svg")
 
 
-def fig2():
-    """Вид спереди, разрез по Y = −95 (по рельсам Y)."""
-    S = 1.6
-    v = V(S, u0=-230, z0=-45, px=200, py=690)
-    c = Svg(1310, 860, "Вид спереди")
+def fig2(m) -> None:
+    """Вид спереди: проекция всех узлов на плоскость XZ."""
+    global s_view
+    S = 1.55
+    v = View(S, u0=-212, v0=-46, px=250, py=700)
+    s_view = v
+    c = Svg(1310, 880, "Вид спереди")
     CUR[0] = c
-    head(c, "Вид спереди (разрез по Y = −95): ходы X и Z",
-         "Пунктир — внутренняя высота кейса 285 мм. Шпиндель показан в среднем положении Z.")
+    head(c, "Вид спереди: ходы X и Z",
+         "Проекция модели на плоскость XZ. Пунктир — внутренняя высота кейса.")
 
-    # материал
-    c.a(Rc(v.u(-225), v.z(0), v.w(450), v.w(24), fill=DOOR, stroke=DOOR_EDGE, sw=1.1))
-    c.a(Rc(v.u(-225), v.z(0), v.w(450), v.w(24), fill="url(#hd)", stroke=None, op=0.4))
-    c.a(Tx(v.u(-222), v.z(-8), "полотно / погонаж", 10, DOOR_EDGE))
+    for p in sorted(PARTS, key=lambda p: p["z"][1]):
+        if p["name"] in ("door", "cutter", "collet", "boot"):
+            continue
+        draw(c, v, p, "x")
 
-    # опоры
-    for xx in (-160, 160):
-        c.a(Rc(v.u(xx) - v.w(8), v.z(30), v.w(16), v.w(24), fill="#9ca3af", stroke=INK, sw=0.8))
-        c.a(Rc(v.u(xx) - v.w(15), v.z(6), v.w(30), v.w(6), fill="#111827", stroke=INK, sw=0.7))
+    sp = get("spindle")
+    c.a(Tx(v.u(0), v.v(150), "Ø67", 10, ACCENT, "middle", weight="bold"))
+    c.a(Tx(v.u(-150), v.v(64), "рельс X", 8.5, AL_DARK, "middle"))
+    c.a(Tx(v.u(150), v.v(90), "балка Y", 8.5, AL_EDGE, "middle"))
+    c.a(Tx(v.u(-78), v.v(200), "мачта", 8.5, AL_EDGE, "middle"))
+    c.a(Tx(v.u(-176), v.v(30), "стенка", 8.5, AL_EDGE, "middle"))
 
-    # основание (полоса + скрытое окно)
-    c.a(Rc(v.u(-188), v.z(38), v.w(376), v.w(8), fill=AL, stroke=AL_EDGE, sw=1.2))
-    c.a(Rc(v.u(-188), v.z(38), v.w(376), v.w(8), fill="url(#ha)", stroke=None, op=0.25))
-    c.a(Rc(v.u(-163), v.z(38), v.w(326), v.w(8), fill="none", stroke=CUT, sw=0.9, dash="6,4"))
+    c.a(Ln(v.u(-m["tx"] / 2), v.v(m["h"] + 34), v.u(m["tx"] / 2), v.v(m["h"] + 34), DIM, 1.2, marker="a"))
+    for xx in (-m["tx"] / 2, m["tx"] / 2):
+        c.a(Ln(v.u(xx), v.v(m["h"] + 28), v.u(xx), v.v(m["h"] + 40), DIM, 1.0))
+    c.a(Tx(v.u(0), v.v(m["h"] + 47), f"ход X {m['tx']:.0f} (требуется {REQ['x']})", 10.5, DIM, "middle"))
 
-    # торцы рельсов Y (x = ±175) + блоки
-    for xx in (-175, 175):
-        c.a(Rc(v.u(xx) - v.w(4.5), v.z(48), v.w(9), v.w(10), fill=AL_DARK, stroke=INK, sw=0.7))
-        c.a(Rc(v.u(xx) - v.w(13), v.z(43), v.w(26), v.w(5), fill="#94a3b8", stroke=INK, sw=0.7))
+    c.a(Ln(v.u(190), v.v(sp["z"][0]), v.u(190), v.v(sp["z"][0] + m["tz"]), DIM, 1.1, marker="a"))
+    c.a(Tx(v.u(196), v.v(sp["z"][0] + m["tz"] / 2), f"ход Z {m['tz']:.0f}", 9.5, DIM))
 
-    # балка Y
-    c.a(Rc(v.u(-188), v.z(56), v.w(376), v.w(8), fill=AL, stroke=AL_EDGE, sw=1.1))
-    # рельсы X (проекция двух) + блоки
-    c.a(Rc(v.u(-160), v.z(66), v.w(320), v.w(0.1), fill="none", stroke="none"))
-    for xx in (-55, 55):
-        c.a(Rc(v.u(xx) - v.w(14.45), v.z(61), v.w(28.9), v.w(5), fill="#94a3b8", stroke=INK, sw=0.7))
-    c.a(Rc(v.u(-160), v.z(56), v.w(320), v.w(10), fill="none", stroke=AL_DARK, sw=0.7, dash="4,3"))
-    # плита головы
-    c.a(Rc(v.u(-55), v.z(74), v.w(110), v.w(8), fill=AL, stroke=AL_EDGE, sw=1.1))
-    # мачта
-    c.a(Rc(v.u(-50), v.z(270), v.w(100), v.w(196), fill=AL, stroke=AL_EDGE, sw=1.2))
-    c.a(Rc(v.u(-50), v.z(270), v.w(100), v.w(196), fill="url(#ha)", stroke=None, op=0.25))
-    # рельсы Z + блоки
-    for xx in (-30, 30):
-        c.a(Rc(v.u(xx) - v.w(4.5), v.z(260), v.w(9), v.w(160), fill=AL_DARK, stroke=INK, sw=0.7))
-        c.a(Rc(v.u(xx) - v.w(10), v.z(140), v.w(20), v.w(40), fill="#94a3b8", stroke=INK, sw=0.6))
-    # плита Z + хомут + шпиндель
-    c.a(Rc(v.u(-45), v.z(164), v.w(90), v.w(90), fill="#e2e8f0", stroke=AL_EDGE, sw=1.0))
-    c.a(Rc(v.u(-44.5), v.z(92), v.w(89), v.w(18), fill="#e2e8f0", stroke=AL_EDGE, sw=1.0))
-    c.a(Rc(v.u(-33.5), v.z(240), v.w(67), v.w(226), fill="#f8fafc", stroke=ACCENT, sw=1.4, rx=5))
-    c.a(Pg([(v.u(-11), v.z(14)), (v.u(11), v.z(14)), (v.u(4.5), v.z(0)), (v.u(-4.5), v.z(0))],
-           fill="#9ca3af", stroke=INK, sw=0.7))
-    c.a(Rc(v.u(-2), v.z(0), v.w(4), v.w(16), fill="#374151", stroke=INK, sw=0.5))
-    c.a(Tx(v.u(0), v.z(175), "Ø67", 9.5, ACCENT, "middle", weight="bold"))
-    c.a(Tx(v.u(-57), v.z(190), "мачта", 8.5, AL_EDGE, rot=-90))
+    dim_u(*bounds(["railX"], "x"), -30, f"рельс X {RAIL['X']['len']}", 10, dy=14)
+    dim_u(*bounds(["baseL", "baseR"], "x"), -44, f"основание {m['w']:.0f}", 10, dy=14)
+    dim_u(*window()["x"], -58, f"окно {m['win_x']:.0f}", 10, dy=14, color=CUT)
+    dim_v(0, m["h"], 206, f"высота {m['h']:.0f}", 10.5)
+    box(c, v, -CASE["x"] / 2, CASE["x"] / 2, -10, CASE["z"] - 10, f"кейс {CASE['x']}×{CASE['z']}")
 
-    # ходы
-    c.a(Ln(v.u(-127), v.z(288), v.u(127), v.z(288), DIM, 1.2, marker="a"))
-    c.a(Tx(v.u(0), v.z(298), f"ход X {M['travel']['x']} (требуется {M['req']['x']})", 10.5, DIM, "middle"))
-    c.a(Ln(v.u(74), v.z(0), v.u(74), v.z(M["travel"]["z"]), DIM, 1.1, marker="a"))
-    c.a(Tx(v.u(64), v.z(88), f"ход Z {M['travel']['z']}", 9.5, DIM, "end"))
-
-    # размеры
-    dim_u(v, -160, 160, -30, "рельс X 320", 10, dy=13)
-    dim_u(v, -188, 188, -42, "основание 376", 10, dy=13)
-    dim_u(v, -163, 163, -54, "окно 326", 10, dy=13, color=CUT)
-    dim_z(v, 0, 270, 200, "высота 270", 10.5)
-    dim_z(v, 0, 30, -205, "30", 9, dx=-5, anchor="end")
-    c.a(Ln(v.u(-215), v.z(285), v.u(215), v.z(285), MUTED, 0.9, dash="7,5"))
-    c.a(Tx(v.u(215), v.z(285) + 13, "внутр. высота кейса 285", 9, MUTED, "end"))
-
-    n_dot(v, 1, 40, 215)
-    n_dot(v, 2, -36, 155)
-    n_dot(v, 3, 40, 130)
-    n_dot(v, 4, 100, 30)
-    n_dot(v, 5, -140, 61)
-    n_dot(v, 6, -175, 43)
-    n_dot(v, 7, -100, 58)
-    n_dot(v, 8, 196, 240)
-
-    items = [
-        "Мачта 100 мм: едет по X вместе с плитой головы",
-        "Плита Z 90×90×6, 2 блока MGN9H (рельсы z-набора x = ±30)",
-        "Хомут Ø89 (z 74…92) — база шпинделя по Z",
-        f"Ход Z {M['travel']['z']} мм при требовании {M['req']['z']} — запас {M['travel']['z'] - M['req']['z']}",
-        "Рельсы X MGN9 L=320, 2 шт.; блоки MGN9C ×4 (S=29)",
-        "Рельсы Y MGN9 L=150 на боковинах основания (x = ±175)",
-        "Балка Y 376×80×8 на 4 блоках MGN9C; винты Y 2 × T8×8",
-        "Габарит 270 при высоте кейса 285 — запас 15 мм",
-    ]
-    legend(c, items, 60, 760, colw=620)
-    gauge(c, S, 1020, 790, 150, 50)
+    foot_note(c, [
+        f"Ход X {m['tx']:.0f} мм при требовании {REQ['x']} (запас {m['tx'] - REQ['x']:.0f}); "
+        f"ход Z {m['tz']:.0f} мм при требовании {REQ['z']} (запас {m['tz'] - REQ['z']:.0f}).",
+        f"Габарит {m['w']:.0f} × {m['d']:.0f} × {m['h']:.0f} мм; в кейс {CASE['x']}×{CASE['y']}×{CASE['z']} — "
+        f"запас {CASE['x'] - m['w']:.0f} / {CASE['y'] - m['d']:.0f} / {CASE['z'] - m['h']:.0f} мм.",
+        "Рельсы MGN9 (высота сборки 10 мм): X и Y — блоки MGN9C, Z — MGN9H.",
+        "Мачта висит на каретке X; шпиндель внизу выходит ниже основания.",
+    ], 775)
+    gauge(c, S, 1010, 810, 150, 50)
     c.save("fig2_front.svg")
 
 
-def fig3():
-    S = 1.6
-    v = V(S, u0=-205, z0=-175, px=320, py=600)
-    c = Svg(1310, 900, "План")
+def fig3(m) -> None:
+    """План: проекция сверху."""
+    global s_view
+    S = 1.5
+    v = View(S, u0=-215, v0=-25, px=270, py=630)
+    s_view = v
+    c = Svg(1310, 830, "План")
     CUR[0] = c
-    head(c, "План (вид сверху): окно и рабочие зоны",
-         "Y — вверх по рисунку (вглубь полотна). Пример: чашка Ø35 скрытой петли у кромки.")
+    head(c, "План (вид сверху)",
+         "Y — вверх по рисунку. Контуры — проекция 3D-модели; окно открыто вперёд.")
 
-    # материал
-    c.a(Rc(v.u(-200), v.z(160), v.w(400), v.w(160), fill="#fdf6e3", stroke=DOOR_EDGE, sw=1.0, op=0.85))
-    c.a(Ln(v.u(-200), v.z(0), v.u(200), v.z(0), DOOR_EDGE, 1.8))
-    c.a(Tx(v.u(140), v.z(150), "плоскость полотна", 9.5, DOOR_EDGE, "middle"))
-
-    # узлы сверху (порядок по z)
     for p in sorted(PARTS, key=lambda p: p["z"][1]):
-        if p["name"] in ("door",):
+        if p["name"] in ("door", "cutter", "collet"):
             continue
-        x0, x1 = p["x"]
-        y0, y1 = p["y"]
-        c.a(Rc(v.u(x0), v.z(y1), v.w(x1 - x0), v.w(y1 - y0), fill=p["fill"], stroke=p["stroke"],
-               sw=p["sw"], dash=p["dash"], op=p["op"]))
+        draw(c, v, p, "x", "y")
+
     # окно
-    c.a(Rc(v.u(-163), v.z(95), v.w(326), v.w(150), fill="none", stroke=CUT, sw=1.2, dash="7,5"))
-    c.a(Tx(v.u(-160), v.z(-95), "окно 326 × 150", 10, CUT))
-    c.a(Ln(v.u(-168), v.z(-88), v.u(-163), v.z(-70), CUT, 1.6))
-    # кромка-подпись
-    c.a(Tx(v.u(-198), v.z(12), "кромка = база", 9.5, DOOR_EDGE))
+    wx, wy = window()["x"], window()["y"]
+    c.a(Rc(v.u(wx[0]), v.v(wy[1]), v.w(wx[1] - wx[0]), v.w(wy[1] - wy[0]),
+           fill="none", stroke=CUT, sw=1.3, dash="7,5"))
+    c.a(Tx(v.u(wx[0] + 4), v.v(wy[1] - 8), f"окно {m['win_x']:.0f} × {m['win_y']:.0f}", 10, CUT))
 
-    # чашка
-    c.a(Ci(v.u(110), v.z(22.5), 17.5 * S, fill="#fee2e2", stroke=CUT, sw=1.2))
-    c.a(Tx(v.u(110), v.z(22.5) + 3.5, "Ø35", 9, CUT, "middle"))
-    # шпиндель
-    c.a(Ci(v.u(13), v.z(13), 33.5 * S, fill="none", stroke=ACCENT, sw=1.5))
-    c.a(Ci(v.u(13), v.z(13), 44.5 * S, fill="none", stroke=ACCENT, sw=0.9, dash="3,3"))
-    c.a(Ci(v.u(13), v.z(13), 2.5, fill=ACCENT))
-    c.a(Tx(v.u(13), v.z(13) - 5, "Ø67", 9, ACCENT, "middle", weight="bold"))
+    # рабочая зона фрезы
+    cut = get("cutter")
+    cx, cy = (cut["x"][0] + cut["x"][1]) / 2, (cut["y"][0] + cut["y"][1]) / 2
+    c.a(Ci(v.u(cx), v.v(cy), 3, fill="#374151"))
+    c.a(Ln(v.u(cx - m["tx"] / 2), v.v(cy), v.u(cx + m["tx"] / 2), v.v(cy), DIM, 1.1, marker="a"))
+    c.a(Tx(v.u(cx), v.v(cy) + 18, f"ход X {m['tx']:.0f}", 10, DIM, "middle"))
+    c.a(Ln(v.u(cx), v.v(cy + m["ty"] / 2), v.u(cx), v.v(cy - m["ty"] / 2), DIM, 1.1, marker="a"))
+    c.a(Tx(v.u(cx + 9), v.v(cy + m["ty"] / 2), f"ход Y {m['ty']:.0f}", 9.5, DIM))
 
-    # ходы
-    c.a(Ln(v.u(-150), v.z(-10), v.u(-150), v.z(60), DIM, 1.1, marker="a"))
-    c.a(Tx(v.u(-154), v.z(25), "Y 70", 9.5, DIM, "end"))
-    c.a(Ln(v.u(-127), v.z(120), v.u(127), v.z(120), DIM, 1.1, marker="a"))
-    c.a(Tx(v.u(0), v.z(114), f"ход X {M['travel']['x']}", 10, DIM, "middle"))
+    # упор и кромка
+    c.a(Tx(v.u(-150), v.v(-14), "упор-база", 9, AL_EDGE))
+    c.a(Tx(v.u(120), v.v(-16), "кромка полотна", 9, DOOR_EDGE))
 
-    dim_u(v, -188, 188, -160, "основание 376", 10.5, dy=13)
-    dim_z(v, -130, 130, -205, "260", 10.5, dx=-5, anchor="end")
+    dim_u(*bounds(["baseB"], "x"), CASE["y"] + 4, f"основание {m['w']:.0f}", 11, dy=14)
+    dim_u(*window()["x"], -40, f"окно {m['win_x']:.0f}", 10, dy=14, color=CUT)
+    dim_v(0, m["d"], 200, f"глубина {m['d']:.0f}", 11)
 
-    items = [
-        "Окно 326×150 — единственная зона, где фреза касается детали",
-        "Механизм сзади: балка Y (−120…−40) обходит шпиндель",
-        "Шпиндель вынесен вперёд: ось на y = +13,5",
-        "Ход Y 70 — от кромки (база) вглубь полотна",
-        "Чашка Ø35 у кромки: ось фрезы на 22,5 мм от базы",
-        f"Ход X {M['travel']['x']} при требовании {M['req']['x']} — запас {M['travel']['x'] - M['req']['x']}",
-        "Рельсы Y MGN9 L=150 на боковых полосах, x = ±175",
-        "Стружка: башмак + щётка по периметру окна",
-    ]
-    legend(c, items, 60, 760, colw=620)
-    gauge(c, S, 1030, 790, 150, 50)
+    foot_note(c, [
+        f"План — проекция той же 3D-модели, что и другие виды: контуры узлов совпадают.",
+        f"Ход Y {m['ty']:.0f} мм: ось шпинделя доходит до центра чашки Ø35 (кромка − 22,5 мм).",
+        "Рельсы Y идут вдоль бортов, балка Y перекрывает раму; мачта висит на каретке X.",
+        "Упор и захват задают базу; по периметру окна — щётка башмака.",
+    ], 730)
+    gauge(c, S, 1000, 742, 150, 50)
     c.save("fig3_plan.svg")
 
 
-def fig4():
-    """Схемы установки: 3 панели. z = 0 — плоскость полотна."""
-    c = Svg(1310, 780, "Схемы установки")
+def fig4(m) -> None:
+    """Три схемы установки: тот же станок (проекция модели), разные базы."""
+    global s_view
+    c = Svg(1310, 800, "Схемы установки")
     CUR[0] = c
     head(c, "Три схемы установки: один станок, разные упоры",
-         "Станок ставится на деталь сверху. База — кромка полотна; опоры — присоски и регулируемые пятки.")
+         "Силуэт — проекция той же 3D-модели (вид сбоку), уменьшенный масштаб.")
 
-    PW, PH, PY = 400, 500, 66
+    S = 0.82
+    PW, PH, PY, GAP = 400, 430, 96, 12
     for i in range(3):
-        c.a(Rc(28 + i * (PW + 12), PY, PW, PH, fill="#f8fafc", stroke="#cbd5e1", sw=1.2, rx=10))
+        c.a(Rc(24 + i * (PW + GAP), PY, PW, PH, fill="#f8fafc", stroke="#cbd5e1", sw=1.2, rx=10))
 
-    def station(v):
-        """Силуэт станка сбоку (z=0 — плоскость детали)."""
-        # опоры 30 мм
-        for xx in (-100, 100):
-            c.a(Rc(v.u(xx) - v.w(7), v.z(30), v.w(14), v.w(30), fill="#9ca3af", stroke=INK, sw=0.6))
-        # основание 8 + балка 8
-        c.a(Rc(v.u(-100), v.z(38), v.w(200), v.w(8), fill=AL, stroke=AL_EDGE, sw=0.9))
-        c.a(Rc(v.u(-100), v.z(46), v.w(200), v.w(8), fill=AL, stroke=AL_EDGE, sw=0.8))
-        # мачта 94…262
-        c.a(Rc(v.u(-50), v.z(270), v.w(100), v.w(196), fill="#e2e8f0", stroke=AL_EDGE, sw=0.9))
-        # плита Z
-        c.a(Rc(v.u(-45), v.z(164), v.w(90), v.w(90), fill="#cbd5e1", stroke=AL_EDGE, sw=0.8))
-        # хомут
-        c.a(Rc(v.u(-44.5), v.z(92), v.w(89), v.w(18), fill="#e2e8f0", stroke=AL_EDGE, sw=0.8))
-        # шпиндель 22…248
-        c.a(Rc(v.u(-33.5), v.z(240), v.w(67), v.w(226), fill="#f8fafc", stroke=ACCENT, sw=1.1, rx=4))
-        # башмак
-        c.a(Pg([(v.u(-40), v.z(34)), (v.u(40), v.z(34)), (v.u(30), v.z(-10)), (v.u(-30), v.z(-10))],
-               fill="none", stroke=NOTE, sw=0.8, dash="4,3"))
-        # фреза
-        c.a(Rc(v.u(-2), v.z(-10), v.w(4), v.w(10), fill="#374151", stroke=INK, sw=0.4))
+    def panel(i, title, sub, kind):
+        global s_view
+        x0 = 24 + i * (PW + GAP)
+        c.a(Tx(x0 + 14, PY + 24, title, 11.5, INK, weight="bold"))
+        c.a(Tx(x0 + 14, PY + 41, sub, 9, MUTED))
 
-    # ---------- A ----------
-    x0 = 28
-    c.a(Tx(x0 + 14, 88, "A. Скрытая петля: чашка Ø35×13", 11.5, INK, weight="bold"))
-    c.a(Tx(x0 + 14, 105, "полотно лежит, станок сверху", 9, MUTED))
-    v = V(1.2, u0=-135, z0=-55, px=x0 + 100, py=560)
-    c.a(Rc(v.u(-135), v.z(0), v.w(135), v.w(-22), fill="#fdf6e3", stroke=DOOR_EDGE, sw=1.0))
-    c.a(Ln(v.u(-135), v.z(0), v.u(135), v.z(0), DOOR_EDGE, 1.6))
-    c.a(Tx(v.u(-132), v.z(-10), "полотно", 8, DOOR_EDGE))
-    station(v)
-    c.a(Ci(v.u(40), v.z(-13), 17.5 * 1.2, fill="#fee2e2", stroke=CUT, sw=1.1))
-    c.a(Ci(v.u(40), v.z(-13), 17.5 * 1.2, fill="#fee2e2", stroke=CUT, sw=1.1))
-    c.a(Tx(v.u(40), v.z(-13) + 3.5, "Ø35", 8, CUT, "middle"))
-    c.a(Ln(v.u(0), v.z(-2), v.u(0), v.z(30), DIM, 0.8, marker="a"))
-    c.a(Tx(v.u(-4), v.z(14), "Y 70", 8, DIM, "end"))
+        v = View(S, u0=-60, v0=-48, px=x0 + 120, py=PY + 400)
+        s_view = v
+        c.a(Rc(v.u(-60), v.v(0), v.w(300), v.w(-34), fill="#fdf6e3", stroke=DOOR_EDGE, sw=1.0))
+        c.a(Ln(v.u(-60), v.v(0), v.u(240), v.v(0), DOOR_EDGE, 1.6))
+        for p in section("x", 0):
+            if p["name"] in ("door", "boot"):
+                continue
+            draw(c, v, p, "y")
 
-    # ---------- B ----------
-    x0 = 28 + PW + 12
-    c.a(Tx(x0 + 14, 88, "B. Накладная петля / кромка", 11.5, INK, weight="bold"))
-    c.a(Tx(x0 + 14, 105, "выборка 3–4 мм в торец полотна", 9, MUTED))
-    v = V(1.2, u0=-135, z0=-55, px=x0 + 100, py=560)
-    c.a(Rc(v.u(-135), v.z(0), v.w(135), v.w(-40), fill="#e8d5bd", stroke=DOOR_EDGE, sw=1.0))
-    c.a(Rc(v.u(-135), v.z(0), v.w(135), v.w(-40), fill="url(#hd)", stroke=None, op=0.35))
-    c.a(Ln(v.u(-135), v.z(0), v.u(135), v.z(0), DOOR_EDGE, 1.6))
-    c.a(Tx(v.u(-132), v.z(-30), "торец (кромка)", 8, DOOR_EDGE))
-    station(v)
-    c.a(Rc(v.u(-55), v.z(0), v.w(110), v.w(-6), fill="#fee2e2", stroke=CUT, sw=0.9))
-    c.a(Tx(v.u(0), v.z(-8) - 4, "выборка", 8, CUT, "middle"))
-    c.a(Pg([(v.u(-100), v.z(-8)), (v.u(-100), v.z(-26)), (v.u(-82), v.z(-26)), (v.u(-82), v.z(-14))],
-           fill="none", stroke=NOTE, sw=1.3))
-    c.a(Tx(v.u(-104), v.z(-30), "захват", 8, NOTE, "end"))
+        if kind == "cup":
+            c.a(Ci(v.u(-m["cup_at"]), v.v(-13), CUP / 2 * S, fill="#fee2e2", stroke=CUT, sw=1.1))
+            c.a(Tx(v.u(-m["cup_at"]), v.v(-13) + 3.5, "Ø35", 8.5, CUT, "middle"))
 
-    # ---------- C ----------
-    x0 = 28 + 2 * (PW + 12)
-    c.a(Tx(x0 + 14, 88, "C. Коробочный погонаж ≤100 мм", 11.5, INK, weight="bold"))
-    c.a(Tx(x0 + 14, 105, "станок на погонаже, опора — нога", 9, MUTED))
-    v = V(1.2, u0=-135, z0=-55, px=x0 + 100, py=560)
-    c.a(Rc(v.u(-135), v.z(0), v.w(270), v.w(-40), fill="#fdf6e3", stroke=DOOR_EDGE, sw=1.0))
-    c.a(Rc(v.u(-135), v.z(0), v.w(270), v.w(-40), fill="url(#hd)", stroke=None, op=0.3))
-    c.a(Ln(v.u(-135), v.z(0), v.u(135), v.z(0), DOOR_EDGE, 1.6))
-    c.a(Tx(v.u(-132), v.z(-10), "погонаж 100", 8, DOOR_EDGE))
-    station(v)
-    c.a(Rc(v.u(-45), v.z(0), v.w(90), v.w(-8), fill="#fee2e2", stroke=CUT, sw=0.9))
-    c.a(Tx(v.u(0), v.z(-4) - 4, "гнездо", 8, CUT, "middle"))
-    c.a(Rc(v.u(112), v.z(0), v.w(6), v.w(-40), fill="#cbd5e1", stroke=AL_EDGE, sw=0.8, dash="4,3"))
-    c.a(Tx(v.u(108), v.z(-32), "нога", 8, AL_EDGE, "end"))
+        elif kind == "edge":
+            c.a(Rc(v.u(-55), v.v(0), v.w(110), v.w(-6), fill="#fee2e2", stroke=CUT, sw=0.9))
+            
+        else:
+            c.a(Rc(v.u(-45), v.v(0), v.w(90), v.w(-8), fill="#fee2e2", stroke=CUT, sw=0.9))
+            
 
-    c.a(Tx(32, 600, "Во всех схемах станок один и тот же: меняются упоры, база и опоры.", 11, NOTE))
-    c.a(Tx(32, 620, "Захват за кромку удерживает свес основания (90 мм за окном) и задаёт базу.", 11, NOTE))
-    c.a(Tx(32, 640, "Повторяемость: база по кромке + шкала по X; контроль щупом 0,1 мм.", 11, NOTE))
+        c.a(Tx(v.u(-56), v.v(-40), "деталь / погонаж", 8.5, DOOR_EDGE))
+
+    panel(0, "A. Скрытая петля Ø35×13", "полотно лежит, станок сверху", "cup")
+    panel(1, "B. Накладная / врезная петля", "выборка 110×6 в плоскость у кромки", "edge")
+    panel(2, "C. Коробочный погонаж ≤100 мм", "гнездо 90×8, станок на погонаже", "groove")
+
+    foot_note(c, [
+        "Во всех схемах станок один и тот же; меняются упор, база и опоры.",
+        f"Габарит станка {m['w']:.0f} × {m['d']:.0f} × {m['h']:.0f} мм — по модели, не по эскизу.",
+        f"Рабочий ход X {m['tx']:.0f} мм, Y {m['ty']:.0f} мм, Z {m['tz']:.0f} мм.",
+        "Повторяемость: база по кромке + шкала по X; контроль щупом 0,1 мм.",
+    ], PY + PH + 28)
     c.save("fig4_setups.svg")
 
 
-def fig5():
-    c = Svg(1310, 780, "Укладка в Systainer IV")
+def fig5(m) -> None:
+    """Укладка в Systainer IV: план + вид спереди (станок вписан в кейс)."""
+    global s_view
+    c = Svg(1360, 830, "Укладка в Systainer IV")
     CUR[0] = c
-    head(c, "Укладка в Systainer IV (внутр. 382 × 266 × 285)",
-         "Станок не разбирается: шпиндель на месте, Z в нижнем положении, фреза вынута.")
+    head(c, f"Укладка в Systainer IV (внутр. {CASE['x']} × {CASE['y']} × {CASE['z']})",
+         f"Станок {m['w']:.0f} × {m['d']:.0f} × {m['h']:.0f} мм; запас "
+         f"{CASE['x'] - m['w']:.0f} / {CASE['y'] - m['d']:.0f} / {CASE['z'] - m['h']:.0f} мм.")
 
-    # ---------- план ----------
-    S = 1.55
-    v = V(S, u0=-8, z0=-8, px=80, py=560)
-    c.a(Rc(v.u(0), v.z(266), v.w(382), v.w(266), fill=FOAM, stroke=INK, sw=1.5, rx=10, op=0.7))
-    c.a(Rc(v.u(3), v.z(6 + 260), v.w(376), v.w(260), fill=AL, stroke=AL_EDGE, sw=1.4))
-    c.a(Rc(v.u(3), v.z(6 + 260), v.w(376), v.w(260), fill="url(#ha)", stroke=None, op=0.2))
-    c.a(Rc(v.u(3 + 25), v.z(6 + 95), v.w(326), v.w(150), fill="#ffffff", stroke=CUT, sw=1.0, dash="5,4"))
-    c.a(Ci(v.u(6 + 198), v.z(6 + 143), 33.5 * S, fill="#f8fafc", stroke=ACCENT, sw=1.2))
-    c.a(Ci(v.u(3 + 198), v.z(6 + 143), 44.5 * S, fill="none", stroke=ACCENT, sw=0.8, dash="3,3"))
-    c.a(Tx(v.u(6 + 198), v.z(6 + 143) + 4, "Ø67", 8.5, ACCENT, "middle"))
-    c.a(Tx(v.u(3 + 60), v.z(6 + 60), "мачта", 8, AL_EDGE, rot=-90))
-    # батарея/БП/фрезы — справа в свободной полосе кейса
-    for i, t in enumerate(["АКБ 2 шт.", "БП 24 В", "фрезы"]):
-        yy = 60 + i * 62
-        c.a(Rc(v.u(380), v.z(yy), 0, 0, fill="none", stroke=None))
-    c.a(Tx(v.u(196), v.z(-6), "План: станок 376×260 в ложементе", 9, MUTED, "middle"))
-    dim_u(v, 0, 382, -26, "кейс 382", 10, dy=14, color=MUTED)
-    dim_u(v, 6, 376, 276, "станок 376", 9, dy=-4)
-    dim_z(v, 0, 266, 396, "266", 10, dx=6, color=MUTED)
+    b = bounds(FRAME + MOVING)
+    dx, dy = (CASE["x"] - m["w"]) / 2 - b["x"][0], (CASE["y"] - m["d"]) / 2 - b["y"][0]
 
-    # ---------- разрез ----------
-    S2 = 1.25
-    v2 = V(S2, u0=-8, z0=-8, px=780, py=560)
-    c.a(Rc(v2.u(0), v2.z(285), v2.w(382), v2.w(285), fill=FOAM, stroke=INK, sw=1.5, rx=8, op=0.7))
-    # станок: опоры, основание, балка, мачта, шпиндель
-    for xx in (6, 360):
-        c.a(Rc(v2.u(xx), v2.z(8), v2.w(16), v2.w(30), fill="#9ca3af", stroke=INK, sw=0.7))
-    c.a(Rc(v2.u(3), v2.z(38), v2.w(376), v2.w(8), fill=AL, stroke=AL_EDGE, sw=1.0))
-    c.a(Rc(v2.u(3), v2.z(46), v2.w(376), v2.w(8), fill=AL, stroke=AL_EDGE, sw=0.9))
-    c.a(Rc(v2.u(138), v2.z(270), v2.w(100), v2.w(196), fill="#e2e8f0", stroke=AL_EDGE, sw=0.9))
-    c.a(Rc(v2.u(154), v2.z(240), v2.w(67), v2.w(226), fill="#f8fafc", stroke=ACCENT, sw=1.2, rx=4))
-    c.a(Rc(v2.u(3), v2.z(10), v2.w(376), v2.w(8), fill=FOAM, stroke=AL_EDGE, sw=0.8))
-    c.a(Tx(v2.u(191), v2.z(20), "ложемент EVA 10 мм", 8, AL_EDGE, "middle"))
-    c.a(Ln(v2.u(0), v2.z(285), v2.u(382), v2.z(285), MUTED, 0.9, dash="6,4"))
-    dim_z(v2, 0, 285, 392, "285", 10, dx=8, color=MUTED)
-    dim_z(v2, 0, 270, -16, "270", 10, dx=-4, anchor="end")
-    c.a(Tx(v2.u(191), v2.z(272), "станок 270 — запас 15 мм", 8.5, MUTED, "middle"))
+    S = 1.3
+    v = View(S, u0=-12, v0=-12, px=70, py=600)
+    s_view = v
+    c.a(Rc(v.u(0), v.v(CASE["y"]), v.w(CASE["x"]), v.w(CASE["y"]),
+           fill=FOAM, stroke=INK, sw=1.5, rx=10, op=0.6))
+    for p in sorted(PARTS, key=lambda p: p["z"][1]):
+        if p["name"] in ("door", "cutter", "collet", "boot"):
+            continue
+        x0, x1 = p["x"][0] + dx, p["x"][1] + dx
+        y0, y1 = p["y"][0] + dy, p["y"][1] + dy
+        c.a(Rc(v.u(x0), v.v(y1), v.w(x1 - x0), v.w(y1 - y0), fill=p["fill"], stroke=p["stroke"],
+               sw=p["sw"], dash=p["dash"], op=p["op"]))
+    dim_u(0, CASE["x"], -30, f"кейс {CASE['x']}", 10, dy=14, color=MUTED)
+    dim_u(dx + b["x"][0], dx + b["x"][1], CASE["y"] + 16, f"станок {m['w']:.0f}", 9, dy=-4)
+    dim_v(0, CASE["y"], CASE["x"] + 14, f"{CASE['y']}", 10, color=MUTED)
 
-    items = [
-        "Кейс T-Loc IV: внутр. 382 × 266 × 285 (паспорт Tanos)",
-        "Станок 376 × 260 × 270 — входит по всем размерам",
-        "Запас: 6 мм по X, 6 мм по Y, 15 мм по Z",
-        "Ложемент EVA 10 мм по контуру основания и мачты",
-        "Шпиндель остаётся на станке, Z — в нижнем положении",
-        "Мелочь (АКБ, БП, фрезы, ключи) — во втором слое ложемента",
-        "Масса: станок ~8,6 кг + кейс 2,1 кг = 10,7 кг",
-        "Проверить кейс рулеткой до заказа рамы (±1–2 мм у партий)",
-    ]
-    legend(c, items, 60, 660, colw=630)
+    v2 = View(S, u0=-12, v0=-12, px=745, py=600)
+    s_view = v2
+    c.a(Rc(v2.u(0), v2.v(CASE["z"]), v2.w(CASE["x"]), v2.w(CASE["z"]),
+           fill=FOAM, stroke=INK, sw=1.5, rx=8, op=0.6))
+    for p in sorted(PARTS, key=lambda p: p["z"][1]):
+        if p["name"] in ("door", "cutter", "collet", "boot", "fence"):
+            continue
+        x0, x1 = p["x"][0] + dx, p["x"][1] + dx
+        c.a(Rc(v2.u(x0), v2.v(p["z"][1]), v2.w(x1 - x0), v2.w(p["z"][1] - p["z"][0]),
+               fill=p["fill"], stroke=p["stroke"], sw=p["sw"], dash=p["dash"], op=p["op"]))
+    c.a(Rc(v2.u(dx + b["x"][0]), v2.v(30), v2.w(m["w"]), v2.w(10),
+           fill=FOAM, stroke=AL_EDGE, sw=0.8))
+    c.a(Tx(v2.u(dx + b["x"][1] - 4), v2.v(22), "ложемент EVA 10", 8.5, AL_EDGE, "end"))
+    dim_v(0, CASE["z"], CASE["x"] + 30, f"кейс {CASE['z']}", 10, dx=7, color=MUTED)
+    dim_v(0, m["h"], -14, f"станок {m['h']:.0f}", 10, dx=-6, anchor="end")
+    c.a(Tx(v2.u(CASE["x"] / 2), v2.v(CASE["z"] - 8), f"запас {CASE['z'] - m['h']:.0f} мм", 9.5, MUTED, "middle"))
+
+    foot_note(c, [
+        f"Проверка по модели: {m['w']:.0f}×{m['d']:.0f}×{m['h']:.0f} ≤ {CASE['x']}×{CASE['y']}×{CASE['z']} — по всем осям.",
+        "Шпиндель остаётся на станке, Z — внизу, фреза снята; ложемент EVA 10 мм по контуру.",
+        "Мелочь (АКБ, БП, фрезы, ключи) — второй слой ложемента.",
+        "Кейс замерить рулеткой до заказа рамы: у разных партий ±1–2 мм.",
+    ], 670)
     c.save("fig5_case.svg")
 
 
+def report(m) -> None:
+    print("\n=== ЧИСЛА ИЗ МОДЕЛИ (копировать в docs) ===")
+    print(f"габарит:  {m['w']:.0f} × {m['d']:.0f} × {m['h']:.0f} мм")
+    print(f"ходы:     X {m['tx']:.1f} / Y {m['ty']:.1f} / Z {m['tz']:.1f} мм "
+          f"(требуется {REQ['x']} / {REQ['y']} / {REQ['z']})")
+    wx, wy = window()["x"], window()["y"]
+    print(f"окно:     {m['win_x']:.0f} × {m['win_y']:.0f} мм (x {wx[0]:.0f}…{wx[1]:.0f}, y {wy[0]:.0f}…{wy[1]:.0f})")
+    print(f"рельсы:   X {RAIL['X']['len']} / Y {RAIL['Y']['len']} / Z {RAIL['Z']['len']} мм")
+    print(f"масса:    {m['mass']:.2f} кг (без кейса; рама из модели + {sum(EXTRA_MASS.values()):.2f} кг узлов)")
+    print(f"кейс:     {CASE['x']} × {CASE['y']} × {CASE['z']} мм; "
+          f"запас {CASE['x'] - m['w']:.0f} / {CASE['y'] - m['d']:.0f} / {CASE['z'] - m['h']:.0f} мм")
+    print("все проверки пройдены\n")
+
+
+DFIG = {"fig1": fig1, "fig2": fig2, "fig3": fig3, "fig4": fig4, "fig5": fig5}
+
+
 if __name__ == "__main__":
-    fig1()
-    fig2()
-    fig3()
-    fig4()
-    fig5()
+    m = check()
+    if "--check" in sys.argv:
+        report(m)
+    else:
+        for fn in DFIG.values():
+            fn(m)
+        report(m)

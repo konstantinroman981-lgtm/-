@@ -1,74 +1,105 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1310" height="780" viewBox="0 0 1310 780" font-family="DejaVu Sans, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="830" viewBox="0 0 1360 830" font-family="DejaVu Sans, sans-serif">
 <title>Укладка в Systainer IV</title>
-<rect width="1310" height="780" fill="#ffffff"/>
+<rect width="1360" height="830" fill="#ffffff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111827"/></marker><pattern id="hd" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#7c5320" stroke-width="0.9"/></pattern><pattern id="ha" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#475569" stroke-width="0.85"/></pattern></defs>
 <text x="34.0" y="32.0" font-size="17" fill="#111827" text-anchor="start" font-weight="bold">Укладка в Systainer IV (внутр. 382 × 266 × 285)</text>
-<text x="34.0" y="51.0" font-size="10.5" fill="#6b7280" text-anchor="start" font-weight="normal">Станок не разбирается: шпиндель на месте, Z в нижнем положении, фреза вынута.</text>
-<rect x="92.40" y="135.30" width="592.10" height="412.30" rx="10" fill="#fde68a" stroke="#111827" stroke-width="1.5" opacity="0.7"/>
-<rect x="97.05" y="135.30" width="582.80" height="403.00" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/>
-<rect x="97.05" y="135.30" width="582.80" height="403.00" rx="0" fill="url(#ha)" opacity="0.2"/>
-<rect x="135.80" y="391.05" width="505.30" height="232.50" rx="0" fill="#ffffff" stroke="#dc2626" stroke-width="1.0" stroke-dasharray="5,4"/>
-<circle cx="408.60" cy="316.65" r="51.93" fill="#f8fafc" stroke="#b45309" stroke-width="1.2"/>
-<circle cx="403.95" cy="316.65" r="68.98" fill="none" stroke="#b45309" stroke-width="0.8" stroke-dasharray="3,3"/>
-<text x="408.6" y="320.6" font-size="8.5" fill="#b45309" text-anchor="middle" font-weight="normal">Ø67</text>
-<text x="190.1" y="445.3" font-size="8" fill="#475569" text-anchor="start" font-weight="normal" transform="rotate(-90 190.1 445.3)">мачта</text>
-<rect x="681.40" y="454.60" width="0.00" height="0.00" rx="0" fill="none"/>
-<rect x="681.40" y="358.50" width="0.00" height="0.00" rx="0" fill="none"/>
-<rect x="681.40" y="262.40" width="0.00" height="0.00" rx="0" fill="none"/>
-<text x="396.2" y="556.9" font-size="9" fill="#6b7280" text-anchor="middle" font-weight="normal">План: станок 376×260 в ложементе</text>
-<line x1="92.4" y1="587.9" x2="684.5" y2="587.9" stroke="#6b7280" stroke-width="0.9" marker-end="url(#a)"/>
-<line x1="92.4" y1="583.9" x2="92.4" y2="591.9" stroke="#6b7280" stroke-width="0.9"/>
-<line x1="684.5" y1="583.9" x2="684.5" y2="591.9" stroke="#6b7280" stroke-width="0.9"/>
-<text x="388.4" y="601.9" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="normal">кейс 382</text>
-<line x1="101.7" y1="119.8" x2="675.2" y2="119.8" stroke="#0f766e" stroke-width="0.9" marker-end="url(#a)"/>
-<line x1="101.7" y1="115.8" x2="101.7" y2="123.8" stroke="#0f766e" stroke-width="0.9"/>
-<line x1="675.2" y1="115.8" x2="675.2" y2="123.8" stroke="#0f766e" stroke-width="0.9"/>
-<text x="388.5" y="115.8" font-size="9" fill="#0f766e" text-anchor="middle" font-weight="normal">станок 376</text>
-<line x1="706.2" y1="547.6" x2="706.2" y2="135.3" stroke="#6b7280" stroke-width="0.9" marker-end="url(#a)"/>
-<line x1="702.2" y1="547.6" x2="710.2" y2="547.6" stroke="#6b7280" stroke-width="0.9"/>
-<line x1="702.2" y1="135.3" x2="710.2" y2="135.3" stroke="#6b7280" stroke-width="0.9"/>
-<text x="712.2" y="345.5" font-size="10" fill="#6b7280" text-anchor="start" font-weight="normal">266</text>
-<rect x="790.00" y="193.75" width="477.50" height="356.25" rx="8" fill="#fde68a" stroke="#111827" stroke-width="1.5" opacity="0.7"/>
-<rect x="797.50" y="540.00" width="20.00" height="37.50" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.7"/>
-<rect x="1240.00" y="540.00" width="20.00" height="37.50" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.7"/>
-<rect x="793.75" y="502.50" width="470.00" height="10.00" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
-<rect x="793.75" y="492.50" width="470.00" height="10.00" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="0.9"/>
-<rect x="962.50" y="212.50" width="125.00" height="245.00" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="0.9"/>
-<rect x="982.50" y="250.00" width="83.75" height="282.50" rx="4" fill="#f8fafc" stroke="#b45309" stroke-width="1.2"/>
-<rect x="793.75" y="537.50" width="470.00" height="10.00" rx="0" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
-<text x="1028.8" y="525.0" font-size="8" fill="#475569" text-anchor="middle" font-weight="normal">ложемент EVA 10 мм</text>
-<line x1="790.0" y1="193.8" x2="1267.5" y2="193.8" stroke="#6b7280" stroke-width="0.9" stroke-dasharray="6,4"/>
-<line x1="1280.0" y1="550.0" x2="1280.0" y2="193.8" stroke="#6b7280" stroke-width="0.9" marker-end="url(#a)"/>
-<line x1="1276.0" y1="550.0" x2="1284.0" y2="550.0" stroke="#6b7280" stroke-width="0.9"/>
-<line x1="1276.0" y1="193.8" x2="1284.0" y2="193.8" stroke="#6b7280" stroke-width="0.9"/>
-<text x="1288.0" y="375.9" font-size="10" fill="#6b7280" text-anchor="start" font-weight="normal">285</text>
-<line x1="770.0" y1="550.0" x2="770.0" y2="212.5" stroke="#0f766e" stroke-width="0.9" marker-end="url(#a)"/>
-<line x1="766.0" y1="550.0" x2="774.0" y2="550.0" stroke="#0f766e" stroke-width="0.9"/>
-<line x1="766.0" y1="212.5" x2="774.0" y2="212.5" stroke="#0f766e" stroke-width="0.9"/>
-<text x="766.0" y="385.2" font-size="10" fill="#0f766e" text-anchor="end" font-weight="normal">270</text>
-<text x="1028.8" y="210.0" font-size="8.5" fill="#6b7280" text-anchor="middle" font-weight="normal">станок 270 — запас 15 мм</text>
-<circle cx="60.00" cy="656.00" r="9.00" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.0"/>
-<text x="60.0" y="659.6" font-size="9.5" fill="#1d4ed8" text-anchor="middle" font-weight="bold">1</text>
-<text x="75.0" y="660.0" font-size="10.5" fill="#111827" text-anchor="start" font-weight="normal">Кейс T-Loc IV: внутр. 382 × 266 × 285 (паспорт Tanos)</text>
-<circle cx="60.00" cy="675.00" r="9.00" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.0"/>
-<text x="60.0" y="678.6" font-size="9.5" fill="#1d4ed8" text-anchor="middle" font-weight="bold">2</text>
-<text x="75.0" y="679.0" font-size="10.5" fill="#111827" text-anchor="start" font-weight="normal">Станок 376 × 260 × 270 — входит по всем размерам</text>
-<circle cx="60.00" cy="694.00" r="9.00" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.0"/>
-<text x="60.0" y="697.6" font-size="9.5" fill="#1d4ed8" text-anchor="middle" font-weight="bold">3</text>
-<text x="75.0" y="698.0" font-size="10.5" fill="#111827" text-anchor="start" font-weight="normal">Запас: 6 мм по X, 6 мм по Y, 15 мм по Z</text>
-<circle cx="60.00" cy="713.00" r="9.00" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.0"/>
-<text x="60.0" y="716.6" font-size="9.5" fill="#1d4ed8" text-anchor="middle" font-weight="bold">4</text>
-<text x="75.0" y="717.0" font-size="10.5" fill="#111827" text-anchor="start" font-weight="normal">Ложемент EVA 10 мм по контуру основания и мачты</text>
-<circle cx="60.00" cy="732.00" r="9.00" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.0"/>
-<text x="60.0" y="735.6" font-size="9.5" fill="#1d4ed8" text-anchor="middle" font-weight="bold">5</text>
-<text x="75.0" y="736.0" font-size="10.5" fill="#111827" text-anchor="start" font-weight="normal">Шпиндель остаётся на станке, Z — в нижнем положении</text>
-<circle cx="60.00" cy="751.00" r="9.00" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.0"/>
-<text x="60.0" y="754.6" font-size="9.5" fill="#1d4ed8" text-anchor="middle" font-weight="bold">6</text>
-<text x="75.0" y="755.0" font-size="10.5" fill="#111827" text-anchor="start" font-weight="normal">Мелочь (АКБ, БП, фрезы, ключи) — во втором слое ложемента</text>
-<circle cx="60.00" cy="770.00" r="9.00" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.0"/>
-<text x="60.0" y="773.6" font-size="9.5" fill="#1d4ed8" text-anchor="middle" font-weight="bold">7</text>
-<text x="75.0" y="774.0" font-size="10.5" fill="#111827" text-anchor="start" font-weight="normal">Масса: станок ~8,6 кг + кейс 2,1 кг = 10,7 кг</text>
-<circle cx="60.00" cy="789.00" r="9.00" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.0"/>
-<text x="60.0" y="792.6" font-size="9.5" fill="#1d4ed8" text-anchor="middle" font-weight="bold">8</text>
-<text x="75.0" y="793.0" font-size="10.5" fill="#111827" text-anchor="start" font-weight="normal">Проверить кейс рулеткой до заказа рамы (±1–2 мм у партий)</text>
+<text x="34.0" y="51.0" font-size="10.5" fill="#6b7280" text-anchor="start" font-weight="normal">Станок 376 × 252 × 262 мм; запас 6 / 14 / 23 мм.</text>
+<rect x="85.60" y="238.60" width="496.60" height="345.80" rx="10" fill="#fde68a" stroke="#111827" stroke-width="1.5" opacity="0.6"/>
+<rect x="90.80" y="519.40" width="39.00" height="39.00" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="90.80" y="249.00" width="39.00" height="39.00" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="538.00" y="519.40" width="39.00" height="39.00" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="538.00" y="249.00" width="39.00" height="39.00" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="99.90" y="528.50" width="20.80" height="20.80" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="99.90" y="258.10" width="20.80" height="20.80" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="547.10" y="528.50" width="20.80" height="20.80" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="547.10" y="258.10" width="20.80" height="20.80" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="93.40" y="562.30" width="481.00" height="10.40" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="89.50" y="247.70" width="32.50" height="314.60" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="545.80" y="247.70" width="32.50" height="314.60" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="122.00" y="247.70" width="423.80" height="117.00" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="100.55" y="279.68" width="11.70" height="208.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="555.55" y="279.68" width="11.70" height="208.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="93.40" y="559.70" width="481.00" height="15.60" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="89.50" y="403.89" width="33.80" height="37.57" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="89.50" y="325.89" width="33.80" height="37.57" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="544.50" y="403.89" width="33.80" height="37.57" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="544.50" y="325.89" width="33.80" height="37.57" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="93.40" y="392.13" width="481.00" height="7.15" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="263.12" y="399.28" width="37.57" height="14.17" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="367.12" y="399.28" width="37.57" height="14.17" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="93.40" y="392.13" width="481.00" height="7.15" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="263.12" y="399.28" width="37.57" height="14.17" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="367.12" y="399.28" width="37.57" height="14.17" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="89.50" y="376.53" width="488.80" height="15.60" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="292.30" y="450.50" width="20.80" height="72.80" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="354.70" y="450.50" width="20.80" height="72.80" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="281.90" y="429.70" width="26.00" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="359.90" y="429.70" width="26.00" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="275.40" y="442.70" width="117.00" height="7.80" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="262.40" y="413.45" width="143.00" height="10.40" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="289.05" y="423.85" width="11.70" height="5.85" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="367.05" y="423.85" width="11.70" height="5.85" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="290.35" y="460.25" width="87.10" height="87.10" rx="0" fill="#f8fafc" stroke="#b45309" stroke-width="1.4"/>
+<line x1="85.6" y1="623.4" x2="582.2" y2="623.4" stroke="#6b7280" stroke-width="0.9" marker-end="url(#a)"/>
+<line x1="85.6" y1="619.4" x2="85.6" y2="627.4" stroke="#6b7280" stroke-width="0.9"/>
+<line x1="582.2" y1="619.4" x2="582.2" y2="627.4" stroke="#6b7280" stroke-width="0.9"/>
+<text x="333.9" y="637.4" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="normal">кейс 382</text>
+<line x1="89.5" y1="217.8" x2="578.3" y2="217.8" stroke="#0f766e" stroke-width="0.9" marker-end="url(#a)"/>
+<line x1="89.5" y1="213.8" x2="89.5" y2="221.8" stroke="#0f766e" stroke-width="0.9"/>
+<line x1="578.3" y1="213.8" x2="578.3" y2="221.8" stroke="#0f766e" stroke-width="0.9"/>
+<text x="333.9" y="213.8" font-size="9" fill="#0f766e" text-anchor="middle" font-weight="normal">станок 376</text>
+<line x1="600.4" y1="584.4" x2="600.4" y2="238.6" stroke="#6b7280" stroke-width="0.9" marker-end="url(#a)"/>
+<line x1="596.4" y1="584.4" x2="604.4" y2="584.4" stroke="#6b7280" stroke-width="0.9"/>
+<line x1="596.4" y1="238.6" x2="604.4" y2="238.6" stroke="#6b7280" stroke-width="0.9"/>
+<text x="606.4" y="415.5" font-size="10" fill="#6b7280" text-anchor="start" font-weight="normal">266</text>
+<rect x="760.60" y="213.90" width="496.60" height="370.50" rx="8" fill="#fde68a" stroke="#111827" stroke-width="1.5" opacity="0.6"/>
+<rect x="765.80" y="576.60" width="39.00" height="7.80" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="765.80" y="576.60" width="39.00" height="7.80" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="1213.00" y="576.60" width="39.00" height="7.80" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="1213.00" y="576.60" width="39.00" height="7.80" rx="0" fill="#111827" stroke="#111827" stroke-width="0.7"/>
+<rect x="774.90" y="545.40" width="20.80" height="31.20" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="774.90" y="545.40" width="20.80" height="31.20" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="1222.10" y="545.40" width="20.80" height="31.20" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="1222.10" y="545.40" width="20.80" height="31.20" rx="0" fill="#9ca3af" stroke="#111827" stroke-width="0.8"/>
+<rect x="764.50" y="535.00" width="32.50" height="10.40" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="1220.80" y="535.00" width="32.50" height="10.40" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="797.00" y="535.00" width="423.80" height="10.40" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="775.55" y="522.00" width="11.70" height="13.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="1230.55" y="522.00" width="11.70" height="13.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="768.40" y="516.80" width="481.00" height="18.20" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="764.50" y="509.00" width="33.80" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="764.50" y="509.00" width="33.80" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="1219.50" y="509.00" width="33.80" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="1219.50" y="509.00" width="33.80" height="13.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="768.40" y="495.35" width="481.00" height="11.70" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="938.12" y="495.35" width="37.57" height="11.70" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="1042.12" y="495.35" width="37.57" height="11.70" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="768.40" y="481.05" width="481.00" height="11.70" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="938.12" y="481.05" width="37.57" height="11.70" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="1042.12" y="481.05" width="37.57" height="11.70" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="764.50" y="475.20" width="488.80" height="36.40" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="967.30" y="405.00" width="20.80" height="33.80" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="1029.70" y="405.00" width="20.80" height="33.80" rx="0" fill="#e2e8f0" stroke="#475569" stroke-width="1.0"/>
+<rect x="956.90" y="399.80" width="26.00" height="52.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="1034.90" y="399.80" width="26.00" height="52.00" rx="0" fill="#94a3b8" stroke="#111827" stroke-width="0.7"/>
+<rect x="950.40" y="392.00" width="117.00" height="67.60" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="937.40" y="243.80" width="143.00" height="267.80" rx="0" fill="#cbd5e1" stroke="#475569" stroke-width="1.0"/>
+<rect x="964.05" y="243.80" width="11.70" height="208.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="1042.05" y="243.80" width="11.70" height="208.00" rx="0" fill="#334155" stroke="#111827" stroke-width="0.8"/>
+<rect x="965.35" y="243.80" width="87.10" height="293.80" rx="0" fill="#f8fafc" stroke="#b45309" stroke-width="1.4"/>
+<rect x="764.50" y="545.40" width="488.80" height="13.00" rx="0" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="1248.1" y="555.8" font-size="8.5" fill="#475569" text-anchor="end" font-weight="normal">ложемент EVA 10</text>
+<line x1="1296.2" y1="584.4" x2="1296.2" y2="213.9" stroke="#6b7280" stroke-width="0.9" marker-end="url(#a)"/>
+<line x1="1292.2" y1="584.4" x2="1300.2" y2="584.4" stroke="#6b7280" stroke-width="0.9"/>
+<line x1="1292.2" y1="213.9" x2="1300.2" y2="213.9" stroke="#6b7280" stroke-width="0.9"/>
+<text x="1303.2" y="403.1" font-size="10" fill="#6b7280" text-anchor="start" font-weight="normal">кейс 285</text>
+<line x1="742.4" y1="584.4" x2="742.4" y2="243.8" stroke="#0f766e" stroke-width="0.9" marker-end="url(#a)"/>
+<line x1="738.4" y1="584.4" x2="746.4" y2="584.4" stroke="#0f766e" stroke-width="0.9"/>
+<line x1="738.4" y1="243.8" x2="746.4" y2="243.8" stroke="#0f766e" stroke-width="0.9"/>
+<text x="736.4" y="418.1" font-size="10" fill="#0f766e" text-anchor="end" font-weight="normal">станок 262</text>
+<text x="1008.9" y="224.3" font-size="9.5" fill="#6b7280" text-anchor="middle" font-weight="normal">запас 23 мм</text>
+<text x="34.0" y="670.0" font-size="10.5" fill="#334155" text-anchor="start" font-weight="normal">Проверка по модели: 376×252×262 ≤ 382×266×285 — по всем осям.</text>
+<text x="34.0" y="689.0" font-size="10.5" fill="#334155" text-anchor="start" font-weight="normal">Шпиндель остаётся на станке, Z — внизу, фреза снята; ложемент EVA 10 мм по контуру.</text>
+<text x="34.0" y="708.0" font-size="10.5" fill="#334155" text-anchor="start" font-weight="normal">Мелочь (АКБ, БП, фрезы, ключи) — второй слой ложемента.</text>
+<text x="34.0" y="727.0" font-size="10.5" fill="#334155" text-anchor="start" font-weight="normal">Кейс замерить рулеткой до заказа рамы: у разных партий ±1–2 мм.</text>
 </svg>
